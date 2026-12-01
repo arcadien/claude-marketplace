@@ -45,6 +45,22 @@ Three-voice deliberation system for technical and strategic decisions. Submit a 
 /plugin install magi-8@arcadien-plugins
 ```
 
+### hardware-rbd-extension — Hardware changes for maker repositories
+
+Drives hardware changes end to end (OpenSCAD, KiCad, wiring guides, BOM) with a cross-checking doc review. Works on its own, and follows the rbd workflow when the project uses it.
+
+**Skills:** `/hw-change` · `/hw-review`
+
+| | |
+|---|---|
+| Version | `0.1.0` |
+| Documentation | [plugins/hardware-rbd-extension/README.md](plugins/hardware-rbd-extension/README.md) |
+| Changelog | [plugins/hardware-rbd-extension/CHANGELOG.md](plugins/hardware-rbd-extension/CHANGELOG.md) |
+
+```bash
+/plugin install hardware-rbd-extension@arcadien-plugins
+```
+
 ---
 
 ## Development
