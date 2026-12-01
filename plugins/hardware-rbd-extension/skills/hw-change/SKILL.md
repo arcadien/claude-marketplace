@@ -25,8 +25,11 @@ doc language, commit prefixes, where the review checklist lives.
    branch and the project works on branches, create one first.
 2. Read the git hooks (`.git/hooks/`, `core.hooksPath`, a `make hook` target, and Claude Code hooks of other plugins,
    such as an RBD pre-push check) and note the **exact** commit prefixes they accept. Use only those prefixes. If the
-   project uses requirement-based development (`.rbd/`, `requirements/`), a hardware change needs a validated
-   requirement first: stop and run that workflow before step 2.
+   project uses requirement-based development (`.rbd/config.yml` present), a hardware change needs a validated
+   requirement first: stop and run that workflow before step 2. Take the extra prefixes from the
+   `extra_commit_prefixes: [hw, ...]` key of `.rbd/config.yml` rather than guessing them from the hook code, and list
+   each bench-only requirement the change touches: its sheet `tests/bench/<ID>.md` is created or updated in step 2.
+   Without `.rbd/config.yml`, skip all of this.
 3. Locate the sources: `*.scad`, `*.kicad_sch` / `*.kicad_pcb` / `*.kicad_pro`, schematic or board generators, render
    outputs, wiring guide and its generator, `README*`, `*.html`, BOM / shopping list (`bom*`, `shopping*`, `*.csv`),
    the review checklist (step 3). Note any build script, `Makefile` or check script and use it rather than ad-hoc
@@ -145,6 +148,7 @@ Only when the reviewer reports no error or warning (or the user accepts the rema
    - sources: `*.scad`, `*.kicad_*`, generators
    - generated: renders and the wiring PDF (with their source if the hooks require it)
    - docs: README and HTML
+   - bench sheets: `tests/bench/<ID>.md` (rbd projects), with the requirement ID in the message
    - BOM: the shopping list
    Skip the empty ones. The messages say *what changed in the hardware*, not "update files".
 3. Push after each commit if the project CLAUDE.md says so; otherwise ask once before the first push.
