@@ -10,3 +10,5 @@
   (generated docs, board plans, wiring guides, check stages).
 - Scripts: `strip_exif.py` (lossless, standard library), `html2pdf.py` (headless Firefox), `sexp.py` (KiCad
   S-expressions).
+- rbd projects: commit prefixes from `extra_commit_prefixes` in `.rbd/config.yml`, a bench sheet
+  `tests/bench/<ID>.md` per bench-only requirement.
