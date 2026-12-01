@@ -1,0 +1,87 @@
+# Functional Requirements
+
+---
+
+### FUNC-CHG-001
+
+**Title:** Hardware change workflow skill  
+**Status:** draft  
+**Dependencies:** none  
+**Description:** `/hardware-rbd-extension:hw-change <description>` drives a hardware change in a maker repository end to end: preflight, repo conventions, source changes, regenerated outputs and docs, review loop, commits, report. With an empty description it asks for one before doing anything else.
+
+### FUNC-CHG-002
+
+**Title:** Preflight before any hardware change  
+**Status:** draft  
+**Dependencies:** [FUNC-CHG-001](functional.md#func-chg-001)  
+**Description:** Before changing anything, hw-change checks the git state (stops on unrelated dirty work), reads the git hooks and notes the exact commit prefixes they accept, locates the hardware sources and generators, lists the tools present (`openscad`, `kicad-cli`, poppler, Ghostscript, Firefox) and names the outputs a missing tool leaves un-regenerated. Flashing firmware or power-cycling a device needs the user's confirmation.
+
+### FUNC-CHG-003
+
+**Title:** Repo hardware conventions in CLAUDE.md  
+**Status:** draft  
+**Dependencies:** [FUNC-CHG-001](functional.md#func-chg-001)  
+**Description:** When the project's `CLAUDE.md` has no hardware conventions, hw-change proposes the plugin defaults (wire colours, wire end types and lengths, resistor placement at the board end, image metadata stripping, commit prefixes), merged into the existing file after the user agrees. The project's file always wins over the plugin defaults.
+
+### FUNC-CHG-004
+
+**Title:** Sources before generated outputs, via subagents  
+**Status:** draft  
+**Dependencies:** [FUNC-CHG-001](functional.md#func-chg-001)  
+**Description:** hw-change updates the sources (OpenSCAD models, KiCad schematic or PCB, or their generators) in a first subagent that returns a change manifest; only then do two subagents run in parallel: one regenerates every render and the wiring PDF, the other updates README, HTML pages, BOM and shopping list. Each subagent edits only the files it owns and never commits.
+
+### FUNC-CHG-005
+
+**Title:** Bounded review loop and granular commits  
+**Status:** draft  
+**Dependencies:** [FUNC-CHG-004](functional.md#func-chg-004), [FUNC-REV-002](functional.md#func-rev-002)  
+**Description:** After the outputs and docs, hw-change dispatches a fresh `doc-reviewer` with the change manifest; errors and warnings go back to the subagent owning the file, then a new reviewer runs. After 3 rounds with findings left, it shows the remaining table and asks the user. It then commits one commit per area (sources, generated, docs, BOM) with the accepted prefixes, never with `--no-verify`, and pushes only if the project says so or the user agrees.
+
+### FUNC-REV-001
+
+**Title:** Read-only hardware documentation review skill (hw-review)  
+**Status:** draft  
+**Dependencies:** none  
+**Description:** `/hardware-rbd-extension:hw-review [all | <docs>]` reviews the builder-facing hardware docs (wiring guide, harness PDF, diagrams, design notes, BOM, bring-up and bench sheets) against their sources and the repo conventions. It never edits docs, generators or requirements; fixes go through the project's change workflow afterwards.
+
+### FUNC-REV-002
+
+**Title:** doc-reviewer agent and findings format  
+**Status:** draft  
+**Dependencies:** [FUNC-REV-001](functional.md#func-rev-001)  
+**Description:** The `doc-reviewer` agent is read-only. It applies every check of the plugin's generic checklist and of the project checklist (the project one wins on conflicts; accepted exceptions are never reported), points each defect to its source (a generator or markdown file, never a generated file), names the checks it could not run, and returns a findings table ending with `FINDINGS: <n> (errors <e>, warnings <w>, nits <k>)`.
+
+### FUNC-REV-003
+
+**Title:** Findings walked with the user, project checklist grown  
+**Status:** draft  
+**Dependencies:** [FUNC-REV-001](functional.md#func-rev-001)  
+**Description:** After a review the skill walks each finding with the user: fix (later, through the change workflow), accepted (added to the project checklist's accepted exceptions with what, where, why and date), or false positive (the check is sharpened in the project checklist). It offers to create the project checklist (default `hardware/review-checklist.md`) from a template when none exists.
+
+### FUNC-SCR-001
+
+**Title:** Lossless image metadata stripping  
+**Status:** draft  
+**Dependencies:** none  
+**Description:** `scripts/strip_exif.py [--check] [paths]` removes EXIF, XMP and text metadata from JPEG (APP1-APP15, COM) and PNG (eXIf, tEXt, zTXt, iTXt, tIME) without re-encoding the image, walks directories (skipping `.git`), and with `--check` lists the images still carrying metadata and exits 1. A file it cannot parse is reported and left untouched.
+
+### FUNC-SCR-002
+
+**Title:** HTML page to A4 PDF  
+**Status:** draft  
+**Dependencies:** none  
+**Description:** `scripts/html2pdf.py page.html page.pdf [--portrait]` prints an HTML page to an A4 PDF with headless Firefox (landscape by default).
+
+### FUNC-SCR-003
+
+**Title:** KiCad S-expression read and write  
+**Status:** draft  
+**Dependencies:** none  
+**Description:** `scripts/sexp.py` parses a KiCad S-expression file into nested lists and dumps it back so that parsing the dump gives the same tree, with helpers to find child nodes and property values (`kid`, `kids`, `prop`, `prop_val`).
+
+### FUNC-RBD-001
+
+**Title:** Companion of the rbd workflow  
+**Status:** draft  
+**Dependencies:** [FUNC-CHG-002](functional.md#func-chg-002)  
+**Description:** When the project uses rbd (`.rbd/config.yml` present), hw-change requires a validated requirement before changing hardware, uses the commit prefixes of `.rbd/config.yml` (`extra_commit_prefixes`, e.g. `hw`) instead of guessing them from the hooks, and creates or updates the bench test sheet `tests/bench/<ID>.md` of each requirement that can only be verified on the bench. Without rbd, the plugin works on its own.
