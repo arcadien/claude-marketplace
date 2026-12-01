@@ -1,0 +1,8 @@
+{
+  "name": "hardware-rbd-extension",
+  "version": "0.1.0",
+  "description": "Hardware change workflow for maker repositories: OpenSCAD + KiCad sources, generated renders and wiring guides, BOM, a cross-checking doc review, and helper scripts (EXIF stripping, HTML to PDF, KiCad S-expressions).",
+  "author": {
+    "name": "Aurelien"
+  }
+}
