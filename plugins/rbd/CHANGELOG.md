@@ -2,18 +2,19 @@
 
 ## [Unreleased]
 
-### Fixes
-
-- fix(TECH-HOOK-002): in a repository with several RBD projects (a marketplace of plugins), the pre-push hook checks
-  each commit against the projects it changes, or all of them when it changes none, instead of the first project
-  found; the plan file gate checks the plan files of every project
-=======
 ### Features
 
 - feat(FUNC-REQ-010): requirement-analyst keeps requirements timeless (no dates, no bench or field narrative, no
   former values) and moves the dated evidence to a feedback journal, `docs/feedback.md`, one dated entry per
   observation linking the requirements it supports; format in `references/formats.md`
 
+### Fixes
+
+- fix(TECH-HOOK-002): in a repository with several RBD projects (a marketplace of plugins), the pre-push hook checks
+  each commit against the projects it changes, or all of them when it changes none, instead of the first project
+  found; the plan file gate checks the plan files of every project
+- fix(FUNC-LINKS-001): rbd-links writes `/` in link paths on Windows too (it wrote `..\requirements\...`, a broken
+  link once rendered)
 
 ## [0.19.0] - 2026-11-24
 
