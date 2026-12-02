@@ -202,6 +202,16 @@
 
 **Description:** When challenging a draft, the `requirement-analyst` checks that the requirement is observable from outside the unit, survives a refactor (it names no class, method, file or register, except a boundary interface), states its reason, and can be verified on its own. It moves the how (classes, helpers, registers, file layout) to `docs/architecture.md`. It writes no test information in a requirement: no `Test:`, `Verified by` or `Acceptance:` line, no test or bench status; the only exception is the `**Verification:**` line of [FUNC-REQ-008](functional.md#func-req-008). Input → output examples stay, under `Examples:`. It proposes no TECH requirement that only names the code behind another requirement: the tests of a helper are tagged with the requirement whose behaviour uses it.
 
+### FUNC-REQ-010
+
+**Title:** Requirements carry no history; dated evidence goes in a feedback journal
+
+**Status:** validated
+
+**Dependencies:** [FUNC-REQ-009](functional.md#func-req-009)
+
+**Description:** When writing or challenging a requirement, the `requirement-analyst` keeps its text timeless: no dates, no field or bench narrative ("on `<date>` the unit sent…"), no former values. The observations behind a requirement go in the project's feedback journal, `docs/feedback.md`: one entry per observation, headed by its date or date range, newest last, ending with links to the requirements it supports. A requirement may link to the journal but never copies a date or narrative from it. Status lines (`Deprecated`, `**Superseded by:**`) are not history.
+
 ---
 
 ## Architecture (ARCH)

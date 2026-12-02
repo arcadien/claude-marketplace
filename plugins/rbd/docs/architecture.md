@@ -151,6 +151,7 @@ If a future requirement introduces a component that depends on an external servi
 | [FUNC-REQ-007](../requirements/functional.md#func-req-007) | Requirement deletion | `requirement-analyst` |
 | [FUNC-REQ-008](../requirements/functional.md#func-req-008) | Verification field: build or inspection | `requirement-analyst`, `audit-traceability` |
 | [FUNC-REQ-009](../requirements/functional.md#func-req-009) | A requirement is a specification, not a plan | `requirement-analyst`, `audit-coherence` |
+| [FUNC-REQ-010](../requirements/functional.md#func-req-010) | Requirements carry no history; dated evidence goes in a feedback journal | `requirement-analyst` |
 | [FUNC-ARCH-001](../requirements/functional.md#func-arch-001) | Component assignment for each requirement | `requirement-analyst` |
 | [FUNC-ARCH-002](../requirements/functional.md#func-arch-002) | DI constraint identification → TECH requirement | `requirement-analyst` |
 | [FUNC-ARCH-003](../requirements/functional.md#func-arch-003) | docs/architecture.md update with arch(ID) commit | `requirement-analyst` |

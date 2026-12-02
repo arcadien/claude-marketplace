@@ -110,6 +110,7 @@ test_requirement_lifecycle() {
   # @req: FUNC-REQ-005
   # @req: FUNC-ORCH-006
   # @req: FUNC-REQ-009
+  # @req: FUNC-REQ-010
   # @req: FUNC-REQ-008
   # @req: FUNC-TEST-006
   # @req: FUNC-REQ-007
@@ -134,6 +135,12 @@ FUNC-REQ-009|agents/requirement-analyst.md|no test information
 FUNC-REQ-009|agents/requirement-analyst.md|Examples:
 FUNC-REQ-009|agents/requirement-analyst.md|no TECH requirement per helper
 FUNC-REQ-009|skills/rbd/references/formats.md|\*\*Examples:\*\*
+FUNC-REQ-010|agents/requirement-analyst.md|timeless
+FUNC-REQ-010|agents/requirement-analyst.md|docs/feedback\.md
+FUNC-REQ-010|agents/requirement-analyst.md|never copies a date
+FUNC-REQ-010|agents/requirement-analyst.md|are not history
+FUNC-REQ-010|skills/rbd/references/formats.md|## docs/feedback\.md
+FUNC-REQ-010|skills/rbd/references/formats.md|newest last
 FUNC-REQ-008|skills/rbd/references/formats.md|\*\*Verification:\*\* build
 FUNC-REQ-008|skills/rbd/references/formats.md|!bench \(pending\)
 FUNC-REQ-008|agents/requirement-analyst.md|\*\*Verification:\*\* build
