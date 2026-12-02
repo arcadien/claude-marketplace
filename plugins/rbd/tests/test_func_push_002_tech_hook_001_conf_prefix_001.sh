@@ -374,8 +374,54 @@ test_rbd_project_in_subdirectory() {
   assert_rc "bad commit in monorepo blocked" 2 "$(run_hook "$r" "$PUSH_CMD")"
 }
 
+test_several_rbd_projects_in_repository() {
+  echo "test_several_rbd_projects_in_repository"
+  # @req: TECH-HOOK-002
+  # Given a monorepo with RBD projects plugins/a (FUNC-A-001, extra prefix hw) and plugins/b (FUNC-B-001)
+  local r; r=$(new_repo multi plugins/a)
+  mkdir -p "$r/plugins/a/requirements" "$r/plugins/b/.rbd" "$r/plugins/b/requirements" "$r/plugins/a/audits"
+  printf 'linter:
+  command: "true"
+extra_commit_prefixes: [hw]
+' > "$r/plugins/a/.rbd/config.yml"
+  printf 'linter:
+  command: "true"
+' > "$r/plugins/b/.rbd/config.yml"
+  printf '%s
+' '### FUNC-A-001' '**Status:** validated' > "$r/plugins/a/requirements/functional.md"
+  printf '%s
+' '### FUNC-B-001' '**Status:** validated' > "$r/plugins/b/requirements/functional.md"
+  git -C "$r" add . && git -C "$r" commit -q -m "plan: two projects" && git -C "$r" push -q origin main
+  git -C "$r" switch -q -c work
+  # When a branch carries one commit with this message, changing this file
+  # Then the commit is checked against the projects it changes, or all of them when it changes none
+  local expected file msg
+  while IFS='|' read -r expected file msg; do
+    git -C "$r" reset -q --hard main
+    echo x >> "$r/$file" && git -C "$r" add "$file" && git -C "$r" commit -q -m "$msg"
+    assert_rc "$msg ($file)" "$expected" "$(run_hook "$r" "$PUSH_CMD")"
+  done <<'CASES'
+0|plugins/b/x.md|feat(FUNC-B-001): id of the second project, change in it
+2|plugins/b/x.md|feat(FUNC-A-001): id of another project
+0|README.md|feat(FUNC-B-001): change outside every project, id of one of them
+2|README.md|feat(FUNC-Z-001): change outside every project, unknown id
+2|plugins/b/x.md|hw: prefix declared by another project only
+0|plugins/a/x.md|hw: prefix declared by the changed project
+CASES
+  # Given an open audit finding in plugins/a only
+  printf '| F | x | **Status:** open |
+' > "$r/plugins/a/audits/2026-01-01-audit.md"
+  # Then a commit changing plugins/b is allowed, one changing plugins/a is blocked
+  git -C "$r" reset -q --hard main
+  echo x >> "$r/plugins/b/x.md" && git -C "$r" add plugins/b/x.md && git -C "$r" commit -q -m "feat(FUNC-B-001): b"
+  assert_rc "open audit of another project ignored" 0 "$(run_hook "$r" "$PUSH_CMD")"
+  echo x >> "$r/plugins/a/x.md" && git -C "$r" add plugins/a/x.md && git -C "$r" commit -q -m "feat(FUNC-A-001): a"
+  assert_rc "open audit of the changed project blocks" 2 "$(run_hook "$r" "$PUSH_CMD")"
+}
+
 test_target_repo_checked_not_session_repo
 test_non_rbd_repo_not_checked
+test_several_rbd_projects_in_repository
 test_rbd_project_in_subdirectory
 test_extra_prefix_rejected_without_config
 test_extra_prefix_accepted_from_config

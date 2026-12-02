@@ -217,6 +217,16 @@ test_pretool_repositories() {
   # Then plan file paths are relative to the RBD project
   assert_rc "subproject plan file checked" 2 "$(pretool "$r" 'git commit -m "docs: x"')"
   assert_contains "subproject path named" "plugins/p/requirements/functional.md" "$(cat "$WORK/err")"
+  # Given a second RBD project plugins/q, after plugins/p, with the same plan files
+  git -C "$r" reset -q
+  mkdir -p "$r/plugins/q/.rbd" "$r/plugins/q/requirements"
+  cp "$r/plugins/p/.rbd/"*.yml "$r/plugins/q/.rbd/"
+  echo a > "$r/plugins/q/requirements/functional.md"
+  git -C "$r" add . && git -C "$r" commit -q --no-verify -m "plan: second project"
+  touch_file "$r" plugins/q/requirements/functional.md && git -C "$r" add .
+  # Then a plan file of the second project is checked too
+  assert_rc "second subproject plan file checked" 2 "$(pretool "$r" 'git commit -m "docs: x"')"
+  assert_contains "second subproject path named" "plugins/q/requirements/functional.md" "$(cat "$WORK/err")"
 }
 
 test_hook_registered_for_bash() {
