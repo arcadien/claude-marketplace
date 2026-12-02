@@ -39,19 +39,51 @@ esac
 REPO_ROOT=$(git -C "$TARGET" rev-parse --show-toplevel 2>/dev/null || true)
 [ -z "$REPO_ROOT" ] && allow
 
-# RBD project: .rbd/config.yml at the root, else the first tracked one in a subdirectory (monorepo)
-# shortcut: one RBD project per repository; with several, map each commit to its project by changed paths.
+# RBD projects, relative to the repository root ("." for the root): .rbd/config.yml at the root,
+# else every tracked one in a subdirectory (monorepo)
 if [ -f "$REPO_ROOT/.rbd/config.yml" ]; then
-  RBD_ROOT=$REPO_ROOT
+  PROJECTS="."
 else
-  SUB_CONFIG=$(git -C "$REPO_ROOT" ls-files '*/.rbd/config.yml' 2>/dev/null | head -1)
-  [ -z "$SUB_CONFIG" ] && allow
-  RBD_ROOT="$REPO_ROOT/${SUB_CONFIG%/.rbd/config.yml}"
+  PROJECTS=$(git -C "$REPO_ROOT" ls-files '*/.rbd/config.yml' 2>/dev/null | sed 's|/\.rbd/config\.yml$||')
+  [ -z "$PROJECTS" ] && allow
 fi
 git() { command git -C "$REPO_ROOT" "$@"; }
 
-# ── 1. Audit check ───────────────────────────────────────────────────────────
-AUDITS_DIR="$RBD_ROOT/audits"
+BASE=$(git rev-parse --verify origin/HEAD 2>/dev/null \
+    || git rev-parse --verify origin/main 2>/dev/null \
+    || git rev-parse --verify main 2>/dev/null \
+    || true)
+
+[ -z "$BASE" ] && { printf '{"systemMessage":"Pre-push checks passed (no base ref)."}'; exit 0; }
+
+# only commits about to be pushed (FUNC-PUSH-002): published history is never re-checked
+RANGE=$(git rev-parse --verify -q "@{u}" 2>/dev/null || printf '%s' "$BASE")
+COMMITS=$(git log --oneline --no-merges "$RANGE"..HEAD 2>/dev/null || true)
+
+# projects_of <hash>: the projects holding files the commit changes, else all of them (TECH-HOOK-002)
+projects_of() {
+  [ "$PROJECTS" = "." ] && { printf '.\n'; return; }
+  local found
+  found=$(git diff-tree --no-commit-id --name-only -r --root "$1" 2>/dev/null | while IFS= read -r f; do
+    printf '%s\n' "$PROJECTS" | while IFS= read -r p; do case "$f" in "$p"/*) printf '%s\n' "$p" ;; esac; done
+  done | sort -u)
+  printf '%s\n' "${found:-$PROJECTS}"
+}
+
+# config_list <key> <project>...: the [a, b] list of a .rbd/config.yml key, merged over the projects, as a|b
+config_list() {
+  local key=$1 p; shift
+  for p in "$@"; do
+    sed -n "s/^[[:space:]]*$key:[[:space:]]*\[\(.*\)\].*/\1/p" "$REPO_ROOT/$p/.rbd/config.yml" 2>/dev/null
+  done | tr -d ' "'"'"'\r' | tr ',' '\n' | grep -v '^$' | sort -u | paste -sd'|' -
+}
+
+# ── 1. Audit check, for each project changed by the pushed commits ──────────
+CHANGED_PROJECTS=$(printf '%s\n' "$COMMITS" | while read -r HASH _; do
+  [ -n "$HASH" ] && projects_of "$HASH"; done | sort -u)
+while IFS= read -r PROJECT; do
+[ -z "$PROJECT" ] && continue
+AUDITS_DIR="$REPO_ROOT/$PROJECT/audits"
 if [ -d "$AUDITS_DIR" ]; then
   # audits are named YYYY-MM-DD-audit.md, then -audit-2.md, -audit-3.md... the same day: sort -audit.md as -audit-1.md
   # review reports (*-review-*.md) are not audit reports (FUNC-PUSH-001)
@@ -62,35 +94,14 @@ if [ -d "$AUDITS_DIR" ]; then
     EXCLUSIONS="$AUDITS_DIR/exclusions.yml"
     BASENAME=$(basename "$LATEST")
     if [ ! -f "$EXCLUSIONS" ] || ! grep -q "$BASENAME" "$EXCLUSIONS" 2>/dev/null; then
-      block "RBD: open findings in $BASENAME — run /rbd-audit first"
+      block "RBD: open findings in $PROJECT/audits/$BASENAME — run /rbd-audit first"
     fi
   fi
 fi
+done <<< "$CHANGED_PROJECTS"
 
-# ── 2. Commit format + requirement ID check ───────────────────────────────────
-BASE=$(git rev-parse --verify origin/HEAD 2>/dev/null \
-    || git rev-parse --verify origin/main 2>/dev/null \
-    || git rev-parse --verify main 2>/dev/null \
-    || true)
-
-[ -z "$BASE" ] && { printf '{"systemMessage":"Pre-push checks passed (no base ref)."}'; exit 0; }
-
-# only commits about to be pushed (FUNC-PUSH-002): published history is never re-checked
-RANGE=$(git rev-parse --verify -q "@{u}" 2>/dev/null || printf '%s' "$BASE")
-
-# extra_commit_prefixes: [hw, ...] in .rbd/config.yml (CONF-PREFIX-001)
-EXTRA=$(sed -n 's/^extra_commit_prefixes:[[:space:]]*\[\(.*\)\].*/\1/p' "$RBD_ROOT/.rbd/config.yml" 2>/dev/null \
-  | tr -d ' "'"'"'\r' | tr ',' '|')
-VALID_PREFIX="^(req|test|feat|tech|perf|ui|conf|plat|arch|plan|chore|fix|docs|style|refactor${EXTRA:+|$EXTRA})[:(]"
+# ── 2. Commit format + requirement ID check, against the projects each commit changes ──
 NEEDS_REQ='^(req|test|feat|tech|perf|ui|conf|plat|arch)[:(]'
-# draft_ok_prefixes: [test, ...] in .rbd/config.yml: these prefixes may also cite draft requirements (CONF-DRAFT-001)
-DRAFT_OK=$(sed -n 's/^draft_ok_prefixes:[[:space:]]*\[\(.*\)\].*/\1/p' "$RBD_ROOT/.rbd/config.yml" 2>/dev/null \
-  | tr -d ' "'"'"'\r' | tr ',' '|')
-CATEGORIES=$(sed -n 's/^[[:space:]]*categories:[[:space:]]*\[\(.*\)\].*/\1/p' "$RBD_ROOT/.rbd/config.yml" 2>/dev/null \
-  | tr -d ' "'"'"'\r' | tr ',' '|')
-REQ_ID_PATTERN="(${CATEGORIES:-FUNC|TECH|PERF|UI|CONF|PLAT})(-[A-Z0-9]+)*-[0-9]+"
-
-REQS_DIR="$RBD_ROOT/requirements"
 
 # expand_ids: one ID per line on stdin; a range FUNC-X-001..015 becomes FUNC-X-001 to FUNC-X-015, same digit count
 expand_ids() {
@@ -105,18 +116,30 @@ expand_ids() {
   done
 }
 
-# status of a requirement: the **Status:** line under its "### <ID>" heading, empty when absent
+# req_status <id> <requirement file>...: the **Status:** line under its "### <ID>" heading, empty when absent
 req_status() {
-  awk -v id="$1" '$0 == "### " id { found = 1; next }
-    found && /^###/ { exit }
+  local id=$1; shift
+  awk -v id="$id" '$0 == "### " id { found = 1; next }
+    found && /^###/ { found = 0 }
     found && /^\*\*Status:\*\*/ { sub(/^\*\*Status:\*\*[[:space:]]*/, ""); sub(/[[:space:]]+$/, ""); print; exit }' \
-    "$REQS_DIR"/*.md 2>/dev/null
+    "$@" 2>/dev/null
 }
 
 while IFS= read -r LINE; do
   [ -z "$LINE" ] && continue
   HASH=$(printf '%s' "$LINE" | awk '{print $1}')
   MSG=$(printf '%s' "$LINE" | cut -d' ' -f2-)
+  mapfile -t CPROJ < <(projects_of "$HASH")
+
+  # extra_commit_prefixes: [hw, ...] in .rbd/config.yml (CONF-PREFIX-001)
+  EXTRA=$(config_list extra_commit_prefixes "${CPROJ[@]}")
+  VALID_PREFIX="^(req|test|feat|tech|perf|ui|conf|plat|arch|plan|chore|fix|docs|style|refactor${EXTRA:+|$EXTRA})[:(]"
+  # draft_ok_prefixes: [test, ...]: these prefixes may also cite draft requirements (CONF-DRAFT-001)
+  DRAFT_OK=$(config_list draft_ok_prefixes "${CPROJ[@]}")
+  CATEGORIES=$(config_list categories "${CPROJ[@]}")
+  REQ_ID_PATTERN="(${CATEGORIES:-FUNC|TECH|PERF|UI|CONF|PLAT})(-[A-Z0-9]+)*-[0-9]+"
+  REQ_FILES=()
+  for P in "${CPROJ[@]}"; do REQ_FILES+=("$REPO_ROOT/$P"/requirements/*.md); done
 
   if ! printf '%s' "$MSG" | grep -qE "$VALID_PREFIX" 2>/dev/null; then
     block "RBD: $HASH has invalid prefix — $MSG"
@@ -129,11 +152,11 @@ while IFS= read -r LINE; do
     ALLOWED='validated|deprecated'
     [ -n "$DRAFT_OK" ] && printf '%s' "$MSG" | grep -qE "^($DRAFT_OK)[:(]" && ALLOWED='validated|deprecated|draft'
     for REQ_ID in $IDS; do
-      STATUS=$(req_status "$REQ_ID")
+      STATUS=$(req_status "$REQ_ID" "${REQ_FILES[@]}")
       [ -z "$STATUS" ] && block "RBD: $HASH references $REQ_ID not found in requirements/"
       printf '%s' "$STATUS" | grep -qxE "$ALLOWED" || block "RBD: $HASH references $REQ_ID with status $STATUS, not validated"
     done
   fi
-done < <(git log --oneline --no-merges "$RANGE"..HEAD 2>/dev/null || true)
+done <<< "$COMMITS"
 
 printf '{"systemMessage":"Pre-push checks passed."}'; exit 0

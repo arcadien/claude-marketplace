@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixes
+
+- fix(TECH-HOOK-002): in a repository with several RBD projects (a marketplace of plugins), the pre-push hook checks
+  each commit against the projects it changes, or all of them when it changes none, instead of the first project
+  found; the plan file gate checks the plan files of every project
+
 ## [0.19.0] - 2026-11-24
 
 Feature request from the SPIT audit of 2026-11-24 (finding 10).

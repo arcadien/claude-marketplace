@@ -8,11 +8,11 @@
 
 set +e
 
-# rbd_root_of <repo_root>: the RBD project, root or first tracked subdirectory config (TECH-HOOK-002)
-rbd_root_of() {
-  if [ -f "$1/.rbd/config.yml" ]; then printf '%s' "$1"; return; fi
-  local sub; sub=$(git -C "$1" ls-files '*/.rbd/config.yml' 2>/dev/null | head -1)
-  [ -n "$sub" ] && printf '%s' "$1/${sub%/.rbd/config.yml}"
+# rbd_roots_of <repo_root>: the RBD projects, one per line: the root, else every tracked subdirectory config
+# (TECH-HOOK-002)
+rbd_roots_of() {
+  if [ -f "$1/.rbd/config.yml" ]; then printf '%s\n' "$1"; return; fi
+  git -C "$1" ls-files '*/.rbd/config.yml' 2>/dev/null | sed "s|/\.rbd/config\.yml\$||; s|^|$1/|"
 }
 
 # plan_patterns <plan-files.yml>: one path or glob per line, from plan_files:
@@ -31,13 +31,20 @@ accepted_map() {
       gsub(/["'"'"']/, "", key); print key " " list }' "$1"
 }
 
-# refusal <repo_root> <subject> <changed file>...: prints the reason when a plan file is changed under a
-# prefix it does not accept, nothing otherwise
+# refusal <repo_root> <subject> <changed file>...: prints the reason when a plan file of any RBD project is
+# changed under a prefix it does not accept, nothing otherwise
 refusal() {
-  local repo=$1 subject=$2; shift 2
-  local rbd; rbd=$(rbd_root_of "$repo")
+  local repo=$1 rbd
+  while IFS= read -r rbd; do
+    [ -n "$rbd" ] && project_refusal "$rbd" "$@"
+  done < <(rbd_roots_of "$repo")
+}
+
+# project_refusal <rbd_root> <repo_root> <subject> <changed file>...: refusal for one RBD project
+project_refusal() {
+  local rbd=$1 repo=$2 subject=$3; shift 3
   local plan_files="$rbd/.rbd/plan-files.yml"
-  [ -n "$rbd" ] && [ -f "$plan_files" ] || return
+  [ -f "$plan_files" ] || return
   [ -f "$(git -C "$repo" rev-parse --absolute-git-dir)/MERGE_HEAD" ] && return  # git writes merge messages
 
   local sub="" prefix=${subject%%[:(]*} patterns accepted file rel pat allowed bad=""
