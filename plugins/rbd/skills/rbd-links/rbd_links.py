@@ -47,7 +47,7 @@ class Project:
         return sorted((self.root / "requirements").glob("*.md")) + ([arch] if arch.exists() else [])
 
     def target(self, req_id, citing):
-        rel = os.path.relpath(self.headings[req_id], citing.resolve().parent)
+        rel = Path(os.path.relpath(self.headings[req_id], citing.resolve().parent)).as_posix()  # "/" on Windows too
         return f"[{req_id}]({rel}#{req_id.lower()})"
 
     def text_lines(self, path):
