@@ -91,6 +91,14 @@ the requirement. Write no test information in a requirement: no `Test:`, `Verifi
 Propose no TECH requirement per helper, nor one that only names the code behind another requirement: the helper's
 tests are tagged with the requirement whose behaviour uses it.
 
+**3e — No history:**
+Keep the requirement text timeless: no dates, no field or bench narrative ("on `<date>` the unit sent…"), no former
+values. The reason states why, not what happened. Move the observations behind it to the project's feedback journal
+`docs/feedback.md` (format in `references/formats.md`; create it if missing): one entry headed by its date or date
+range, newest last, ending with links to the requirements it supports. Commit the entry with the requirement. A
+requirement may link to the journal but never copies a date or narrative from it. Status lines (`Deprecated`,
+`**Superseded by:**`) are not history.
+
 Resolve all findings with the user before proceeding.
 
 ### Step 4 — Validate

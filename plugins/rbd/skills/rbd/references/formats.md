@@ -282,6 +282,26 @@ Run these sheets in order before tagging a release; record one Results row per s
 2. [FUNC-RADIO-002 transmission range](FUNC-RADIO-002.md)
 ```
 
+## docs/feedback.md
+
+Dated field and bench observations behind the requirements (FUNC-REQ-010). Requirements stay timeless; the evidence
+lives here, newest last. Created by `requirement-analyst` with its first entry.
+
+```markdown
+# Feedback journal
+
+Dated field and bench observations behind the requirements. Requirements state the timeless what and why; the
+observations that led to them live here, newest last. A requirement may link here, but never copies a date or a
+bench narrative.
+
+## 2026-11-12 — Weak sensor rejected by the decoder
+
+A weak sensor gave highs ~80 µs short and lows ~80 µs long; the 600 µs threshold rejected them (5 frames decoded vs
+203 by a reference gateway over 2 h). The threshold moved to 732 µs.
+
+Requirements: [FUNC-DECODE-004](../requirements/functional.md#func-decode-004)
+```
+
 ## docs/architecture.md
 
 Created during Phase 3 (first requirement). Updated after every requirement change.

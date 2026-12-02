@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Features
+
+- feat(FUNC-REQ-010): requirement-analyst keeps requirements timeless (no dates, no bench or field narrative, no
+  former values) and moves the dated evidence to a feedback journal, `docs/feedback.md`, one dated entry per
+  observation linking the requirements it supports; format in `references/formats.md`
+
 ## [0.19.0] - 2026-11-24
 
 Feature request from the SPIT audit of 2026-11-24 (finding 10).
