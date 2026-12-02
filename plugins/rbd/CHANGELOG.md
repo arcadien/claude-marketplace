@@ -1,6 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [0.20.0] - 2026-12-03
+
+Feedback from tinySensor (requirements carrying dated bench evidence) and Windows / monorepo fixes.
 
 ### Features
 
@@ -15,6 +17,11 @@
   found; the plan file gate checks the plan files of every project
 - fix(FUNC-LINKS-001): rbd-links writes `/` in link paths on Windows too (it wrote `..\requirements\...`, a broken
   link once rendered)
+
+### Tests
+
+- test(FUNC-REQ-010): requirement-analyst and formats state the no-history rule and the feedback journal
+- test(TECH-HOOK-002): several RBD projects in one repository, each commit checked against the projects it changes
 
 ## [0.19.0] - 2026-11-24
 
