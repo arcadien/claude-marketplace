@@ -178,6 +178,11 @@ test_requirement_ids_checked() {
 0|plat(PLAT-E-001): validated PLAT id, fields separated by blank lines
 2|plat: no id
 CASES
+  # When a feat commit cites the draft FUNC-C-001
+  # Then the message tells to revalidate it with a req commit
+  git -C "$r" reset -q --hard main
+  commit "$r" "feat(FUNC-C-001): code of a draft requirement"
+  assert_contains "draft id: revalidate hint" "revalidate FUNC-C-001 with a req(FUNC-C-001): commit" "$(hook_stderr "$r" "$PUSH_CMD")"
 }
 
 test_draft_ok_prefixes() {
