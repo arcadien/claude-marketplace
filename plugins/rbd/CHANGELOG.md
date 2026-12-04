@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.22.0] - 2026-12-04
+
+Feedback from Spit (history reworked into req → test → feat, pushes refused on a draft requirement).
+
+### Features
+
+- feat(FUNC-AUDIT-017): rbd-audit falls back to the merge base with the default branch when the last audited commit
+  was rewritten (no longer an ancestor); the header says `Mode: since <merge base> (merge base: <hash> was rewritten)`
+- feat(FUNC-PUSH-002): when the pre-push hook blocks a command that commits or amends before `git push`, the message
+  says the commits were checked as they were before the command and to run `git push` in its own call
+- feat(FUNC-PUSH-002): a push blocked on a draft requirement tells to revalidate it with a `req(<ID>):` commit
+
+### Tests
+
+- test(FUNC-AUDIT-017): rbd-audit states the merge base fallback after a history rewrite
+- test(FUNC-PUSH-002): a blocked command that commits before git push gets the own-call hint
+- test(FUNC-PUSH-002): a push blocked on a draft requirement names the req commit that revalidates it
+
 ## [0.21.0] - 2026-12-04
 
 Feedback from Spit (a pre-commit hook running the full suite refused red `test(ID):` commits).
