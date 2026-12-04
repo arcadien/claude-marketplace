@@ -160,7 +160,9 @@ while IFS= read -r LINE; do
     for REQ_ID in $IDS; do
       STATUS=$(req_status "$REQ_ID" "${REQ_FILES[@]}")
       [ -z "$STATUS" ] && block_commit "RBD: $HASH references $REQ_ID not found in requirements/"
-      printf '%s' "$STATUS" | grep -qxE "$ALLOWED" || block_commit "RBD: $HASH references $REQ_ID with status $STATUS, not validated"
+      printf '%s' "$STATUS" | grep -qxE "$ALLOWED" && continue
+      [ "$STATUS" = draft ] && block_commit "RBD: $HASH references $REQ_ID with status draft, not validated: revalidate $REQ_ID with a req($REQ_ID): commit before pushing"
+      block_commit "RBD: $HASH references $REQ_ID with status $STATUS, not validated"
     done
   fi
 done <<< "$COMMITS"
