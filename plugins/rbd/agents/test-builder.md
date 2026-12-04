@@ -50,6 +50,8 @@ Read `.rbd/config.yml`:
 
 - Extract the test tagging convention (e.g., `@pytest.mark.req('{id}')`).
 - Extract `test_tagging.bench_sheets`, the bench sheet path (default `tests/bench/{id}.md`).
+- Extract `test_tagging.red_marker`, if present: an expected-failure marker. Put it, `{id}` replaced by `<ID>`, on
+  every new test function next to its tag, so the red tests pass the project's commit checks. `code-builder` removes it.
 - Extract the linter command.
 
 Read `requirements/<category>.md` to confirm the requirement status is `validated`.
