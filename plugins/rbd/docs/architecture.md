@@ -212,6 +212,7 @@ If a future requirement introduces a component that depends on an external servi
 | [CONF-IDLVL-001](../requirements/configuration.md#conf-idlvl-001) | Configurable intermediate ID classification levels | `init-agent`, `rbd` |
 | [CONF-TAG-001](../requirements/configuration.md#conf-tag-001) | Configurable test tagging convention | `init-agent`, `test-builder` |
 | [CONF-BENCH-001](../requirements/configuration.md#conf-bench-001) | Configurable bench sheet path | `test-builder`, `audit-traceability`, `rbd` |
+| [CONF-RED-001](../requirements/configuration.md#conf-red-001) | Expected-failure marker for red tests | `test-builder`, `code-builder` |
 | [CONF-LINT-001](../requirements/configuration.md#conf-lint-001) | Configurable linter command per project | `init-agent`, `test-builder`, `code-builder` |
 | [UI-DOC-001](../requirements/ui.md#ui-doc-001) | Markdown hyperlinks for all requirement ID references | `requirement-analyst`, `rbd-links` |
 | [FUNC-ANALYZE-001](../requirements/functional.md#func-analyze-001) | rbd-arch-analyze skill triggers the arch-analyst agent | `rbd-arch-analyze` |
