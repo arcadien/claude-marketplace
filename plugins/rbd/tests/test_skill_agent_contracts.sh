@@ -166,6 +166,7 @@ test_bench_sheets() {
   echo "test_bench_sheets"
   # @req: FUNC-TEST-007
   # @req: CONF-BENCH-001
+  # @req: CONF-RED-001
   # @req: FUNC-AUDIT-008
   # @req: FUNC-AUDIT-009
   # @req: FUNC-AUDIT-010
@@ -185,6 +186,10 @@ FUNC-TEST-007|skills/rbd/references/formats.md|Date . Release \(tag / commit\) .
 FUNC-TEST-007|skills/rbd/references/formats.md|release checklist
 CONF-BENCH-001|skills/rbd/references/formats.md|bench_sheets: "tests/bench/\{id\}\.md"
 CONF-BENCH-001|agents/test-builder.md|bench_sheets
+CONF-RED-001|skills/rbd/references/formats.md|red_marker: 
+CONF-RED-001|agents/test-builder.md|red_marker
+CONF-RED-001|agents/code-builder.md|red_marker
+CONF-RED-001|agents/code-builder.md|removes the marker, and only the marker
 CONF-BENCH-001|agents/audit-traceability.md|bench_sheets
 FUNC-AUDIT-008|agents/audit-traceability.md|tagged bench sheet covers
 FUNC-AUDIT-008|agents/audit-traceability.md|latest release tag

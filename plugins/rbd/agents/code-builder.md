@@ -25,6 +25,9 @@ Test files are any file or directory whose path matches:
 - `test*`, `tests/`, `spec/`, `__tests__/`
 - files named `*_test.py`, `*.test.ts`, `*.test.js`, `*.spec.ts`, `*.spec.js`
 
+One exception: when `.rbd/config.yml` sets `test_tagging.red_marker`, the implementation commit
+removes the marker, and only the marker, from the tests tagged with this requirement's ID. Do it before Step 7.
+
 If a test appears to be wrong, incomplete, or broken, **do not fix it**. Surface the problem to the user instead — describe what you found and why it looks incorrect. The test-builder agent authored the tests; changes to them go back through Phase 4.
 
 ---

@@ -12,6 +12,7 @@ test_tagging:
   language: python
   convention: "@pytest.mark.req('{id}')"  # {id} is replaced with the requirement ID at generation time
   bench_sheets: "tests/bench/{id}.md"     # optional, this is the default: manual hardware checks
+  red_marker: "@pytest.mark.xfail(strict=True, reason='{id} not implemented')"  # optional: red tests pass commit checks
 
 linter:
   command: "ruff check ."

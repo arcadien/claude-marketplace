@@ -81,3 +81,13 @@
 **Dependencies:** [CONF-TAG-001](configuration.md#conf-tag-001)
 
 **Description:** `test_tagging.bench_sheets` in `.rbd/config.yml` gives the path of a bench sheet, `{id}` standing for the requirement ID (for example `tests/bench/{id}.md`). The bench sheets are the files matching that path with `{id}` read as `*`, and `bring-up.md` sits in their directory. Without the key, bench sheets are `tests/bench/*.md`, except `bring-up.md`. Whatever the test tagging convention, a bench sheet is tagged by a `<!-- @req <ID> -->` line.
+
+### CONF-RED-001
+
+**Title:** Expected-failure marker for red tests
+
+**Status:** validated
+
+**Dependencies:** [CONF-TAG-001](configuration.md#conf-tag-001), [FUNC-TEST-002](functional.md#func-test-002)
+
+**Description:** A project whose commit checks refuse any failing test (a pre-commit hook running the whole suite) may declare, in `.rbd/config.yml` as `test_tagging.red_marker`, a marker that makes the test runner expect a failure, `{id}` standing for the requirement ID (for example `@pytest.mark.xfail(strict=True, reason='{id} not implemented')`). `test-builder` puts the marker on every new test function next to its tag, so the `test(<ID>):` commit passes those checks while its tests are still red. `code-builder` removes the marker, and only the marker, from the tests of the requirement in the implementation commit: that is the one change it may make to a test file. A strict marker turns a marker left behind into a failure once the test passes. Without the key, tests are committed red without a marker, as before.
