@@ -26,6 +26,12 @@ CWD=$(printf '%s' "$INPUT" | grep -oE '"cwd"[[:space:]]*:[[:space:]]*"[^"]*"' | 
 [ -z "$CWD" ] && CWD=$PWD
 CMD=$(printf '%s' "$INPUT" | grep -oE '"command"[[:space:]]*:[[:space:]]*"([^"\\]|\\.)*"' | head -1)
 BEFORE_PUSH=$(printf '%s' "$CMD" | sed -E 's/[[:space:]]+push([[:space:]]|\\|"|$).*//')
+# The hook runs before the command: a commit or amend chained before the push is not checked yet (FUNC-PUSH-002)
+block_commit() {
+  printf '%s' "$BEFORE_PUSH" | grep -qE 'git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+commit([[:space:]]|$)' \
+    && block "$1 (commits checked as they were before this command: run git push in its own call)"
+  block "$1"
+}
 TARGET=$(printf '%s' "$BEFORE_PUSH" \
   | grep -oE '(^|[";&|(`[:space:]]|\\n)(cd|-C)[[:space:]]+(\\"|'"'"')?[^[:space:];&|)`\\"'"'"']+' \
   | tail -1 | sed -E 's/.*(cd|-C)[[:space:]]+(\\"|'"'"')?//')
@@ -142,19 +148,21 @@ while IFS= read -r LINE; do
   for P in "${CPROJ[@]}"; do REQ_FILES+=("$REPO_ROOT/$P"/requirements/*.md); done
 
   if ! printf '%s' "$MSG" | grep -qE "$VALID_PREFIX" 2>/dev/null; then
-    block "RBD: $HASH has invalid prefix — $MSG"
+    block_commit "RBD: $HASH has invalid prefix — $MSG"
   fi
 
   if printf '%s' "$MSG" | grep -qE "$NEEDS_REQ" 2>/dev/null; then
     IDS=$(printf '%s' "$MSG" | grep -oE "${REQ_ID_PATTERN}(\.\.[0-9]+)?" 2>/dev/null | expand_ids || true)
-    [ -z "$IDS" ] && block "RBD: $HASH needs a requirement ID — $MSG"
+    [ -z "$IDS" ] && block_commit "RBD: $HASH needs a requirement ID — $MSG"
     case "$MSG" in req*) continue ;; esac  # a req commit may create or delete its requirement
     ALLOWED='validated|deprecated'
     [ -n "$DRAFT_OK" ] && printf '%s' "$MSG" | grep -qE "^($DRAFT_OK)[:(]" && ALLOWED='validated|deprecated|draft'
     for REQ_ID in $IDS; do
       STATUS=$(req_status "$REQ_ID" "${REQ_FILES[@]}")
-      [ -z "$STATUS" ] && block "RBD: $HASH references $REQ_ID not found in requirements/"
-      printf '%s' "$STATUS" | grep -qxE "$ALLOWED" || block "RBD: $HASH references $REQ_ID with status $STATUS, not validated"
+      [ -z "$STATUS" ] && block_commit "RBD: $HASH references $REQ_ID not found in requirements/"
+      printf '%s' "$STATUS" | grep -qxE "$ALLOWED" && continue
+      [ "$STATUS" = draft ] && block_commit "RBD: $HASH references $REQ_ID with status draft, not validated: revalidate $REQ_ID with a req($REQ_ID): commit before pushing"
+      block_commit "RBD: $HASH references $REQ_ID with status $STATUS, not validated"
     done
   fi
 done <<< "$COMMITS"

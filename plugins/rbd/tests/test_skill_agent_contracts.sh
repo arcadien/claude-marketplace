@@ -50,6 +50,8 @@ FUNC-REVIEW-007|skills/rbd-review/SKILL.md|Reviewed commit: <full hash>
 FUNC-AUDIT-017|skills/rbd-audit/SKILL.md|By default, .?/rbd-audit.? audits what changed since the latest report
 FUNC-AUDIT-017|skills/rbd-audit/SKILL.md|/rbd-audit --full
 FUNC-AUDIT-017|skills/rbd-audit/SKILL.md|Mode: since <hash>
+FUNC-AUDIT-017|skills/rbd-audit/SKILL.md|git merge-base --is-ancestor <hash> <audited>
+FUNC-AUDIT-017|skills/rbd-audit/SKILL.md|Mode: since <merge base> \(merge base: <hash> was rewritten\)
 FUNC-AUDIT-017|skills/rbd-audit/SKILL.md|git diff <hash>\.\.<audited>
 FUNC-AUDIT-017|agents/audit-traceability.md|since-last
 FUNC-AUDIT-017|agents/audit-coherence.md|since-last

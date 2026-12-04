@@ -3,6 +3,7 @@
 # Requirements:
 #   FUNC-PUSH-001  — open findings in the latest audit (by file name) block the push
 #   FUNC-PUSH-002  — only commits not yet on the remote tracking branch are checked
+#                    (a blocked command that commits first is told to push in its own call)
 #                    (base branch when there is no upstream)
 #   TECH-HOOK-001  — `git push` is detected wherever it runs in the command line,
 #                    and not when it is only text (echo argument)
@@ -177,6 +178,11 @@ test_requirement_ids_checked() {
 0|plat(PLAT-E-001): validated PLAT id, fields separated by blank lines
 2|plat: no id
 CASES
+  # When a feat commit cites the draft FUNC-C-001
+  # Then the message tells to revalidate it with a req commit
+  git -C "$r" reset -q --hard main
+  commit "$r" "feat(FUNC-C-001): code of a draft requirement"
+  assert_contains "draft id: revalidate hint" "revalidate FUNC-C-001 with a req(FUNC-C-001): commit" "$(hook_stderr "$r" "$PUSH_CMD")"
 }
 
 test_draft_ok_prefixes() {
@@ -419,6 +425,27 @@ CASES
   assert_rc "open audit of the changed project blocks" 2 "$(run_hook "$r" "$PUSH_CMD")"
 }
 
+test_block_hint_for_commit_before_push() {
+  echo "test_block_hint_for_commit_before_push"
+  # @req: FUNC-PUSH-002
+  # Given an unpushed commit with a bad prefix
+  local r; r=$(new_repo amend)
+  git -C "$r" switch -q -c work
+  commit "$r" "wip: bad prefix"
+  # When the hook blocks a command that pushes, alone or after a commit
+  # Then the message tells to push in its own call only when the command commits first
+  local cmd hint out
+  while IFS='|' read -r hint cmd; do
+    out=$(hook_stderr "$r" "$cmd")
+    case "$out" in *"run git push in its own call"*) out=yes ;; *) out=no ;; esac
+    assert_rc "hint $hint for: $cmd" "$hint" "$out"
+  done <<'CASES'
+no|git push origin HEAD
+yes|git commit --amend -m 'feat(FUNC-A-001): x' && git push origin HEAD
+yes|git -C . commit -m x; git push
+CASES
+}
+
 test_target_repo_checked_not_session_repo
 test_non_rbd_repo_not_checked
 test_several_rbd_projects_in_repository
@@ -434,6 +461,7 @@ test_draft_ok_prefixes
 test_push_detected_after_other_commands
 test_push_text_not_detected
 test_block_reason_on_stderr
+test_block_hint_for_commit_before_push
 test_hook_runs_from_plugin
 
 echo

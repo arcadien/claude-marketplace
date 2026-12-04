@@ -27,12 +27,14 @@ By default, `/rbd-audit` audits what changed since the latest report. `/rbd-audi
 repository: skip steps 1–3 below and dispatch the agents without a range.
 
 1. Read the `Audited commit:` hash from the latest report. If there is no previous report or no hash, run a full
-   audit instead.
+   audit instead. If `git merge-base --is-ancestor <hash> <audited>` fails, the history was rewritten since: use
+   `git merge-base <audited> origin/HEAD` (else `origin/main`) as `<hash>` in step 2.
 2. Compute `git log --oneline <hash>..<audited>` and `git diff <hash>..<audited> -- requirements docs <code and test directories>`,
    where `<audited>` is the commit recorded in step 4 above.
 3. Pass both to the agents with the instruction `since-last`. They focus their checks on the changed requirements,
    tests, code and commits; `audits/exclusions.yml` still applies to the whole history.
-4. Write the mode in the report header: `Mode: since <hash>` or `Mode: full`.
+4. Write the mode in the report header: `Mode: since <hash>`, `Mode: since <merge base> (merge base: <hash> was rewritten)`
+   or `Mode: full`.
 
 ## Dispatch Parallel Agents
 
