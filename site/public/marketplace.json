@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "rbd",
-      "version": "0.20.0",
+      "version": "0.21.0",
       "description": "Requirement-Based Development workflow: guided requirements, TDD cycle, audit, and MR review.",
       "author": {
         "name": "Aurelien"
@@ -17,7 +17,7 @@
         "url": "https://github.com/arcadien/claude-marketplace.git",
         "path": "plugins/rbd",
         "ref": "main",
-        "sha": "b7196f7547ae50e84948c9de43eda784183eaf69"
+        "sha": "9fdccfb407ef625e2cea8b71565f9879aa0d2f99"
       }
     },
     {
@@ -32,7 +32,7 @@
         "url": "https://github.com/arcadien/claude-marketplace.git",
         "path": "plugins/magi",
         "ref": "main",
-        "sha": "b7196f7547ae50e84948c9de43eda784183eaf69"
+        "sha": "9fdccfb407ef625e2cea8b71565f9879aa0d2f99"
       }
     },
     {
@@ -47,7 +47,7 @@
         "url": "https://github.com/arcadien/claude-marketplace.git",
         "path": "plugins/hardware-rbd-extension",
         "ref": "main",
-        "sha": "b7196f7547ae50e84948c9de43eda784183eaf69"
+        "sha": "9fdccfb407ef625e2cea8b71565f9879aa0d2f99"
       }
     }
   ]
