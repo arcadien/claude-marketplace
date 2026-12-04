@@ -556,7 +556,7 @@
 
 **Dependencies:** [FUNC-AUDIT-014](functional.md#func-audit-014)
 
-**Description:** By default, `/rbd-audit` audits what changed since the latest report: it reads the `Audited commit:` hash of the latest report and gives both agents `git log <hash>..<audited>` and `git diff <hash>..<audited> -- requirements docs <code and test directories>`. The agents focus their checks on what changed; `audits/exclusions.yml` still applies to the whole history. `/rbd-audit --full` audits the whole repository instead. When there is no previous report, or the latest one has no `Audited commit:` line, the skill runs a full audit. The report header states the mode: `Mode: since <hash>` or `Mode: full`.
+**Description:** By default, `/rbd-audit` audits what changed since the latest report: it reads the `Audited commit:` hash of the latest report and gives both agents `git log <hash>..<audited>` and `git diff <hash>..<audited> -- requirements docs <code and test directories>`. The agents focus their checks on what changed; `audits/exclusions.yml` still applies to the whole history. `/rbd-audit --full` audits the whole repository instead. When there is no previous report, or the latest one has no `Audited commit:` line, the skill runs a full audit. When the recorded hash is no longer an ancestor of the audited commit (history rewritten since, `git merge-base --is-ancestor` fails), the range starts at the merge base of the audited commit with the default branch instead. The report header states the mode: `Mode: since <hash>`, `Mode: since <merge base> (merge base: <hash> was rewritten)` or `Mode: full`.
 
 ### FUNC-AUDIT-018
 
