@@ -3,6 +3,7 @@
 # Requirements:
 #   FUNC-PUSH-001  — open findings in the latest audit (by file name) block the push
 #   FUNC-PUSH-002  — only commits not yet on the remote tracking branch are checked
+#                    (a blocked command that commits first is told to push in its own call)
 #                    (base branch when there is no upstream)
 #   TECH-HOOK-001  — `git push` is detected wherever it runs in the command line,
 #                    and not when it is only text (echo argument)
@@ -419,6 +420,27 @@ CASES
   assert_rc "open audit of the changed project blocks" 2 "$(run_hook "$r" "$PUSH_CMD")"
 }
 
+test_block_hint_for_commit_before_push() {
+  echo "test_block_hint_for_commit_before_push"
+  # @req: FUNC-PUSH-002
+  # Given an unpushed commit with a bad prefix
+  local r; r=$(new_repo amend)
+  git -C "$r" switch -q -c work
+  commit "$r" "wip: bad prefix"
+  # When the hook blocks a command that pushes, alone or after a commit
+  # Then the message tells to push in its own call only when the command commits first
+  local cmd hint out
+  while IFS='|' read -r hint cmd; do
+    out=$(hook_stderr "$r" "$cmd")
+    case "$out" in *"run git push in its own call"*) out=yes ;; *) out=no ;; esac
+    assert_rc "hint $hint for: $cmd" "$hint" "$out"
+  done <<'CASES'
+no|git push origin HEAD
+yes|git commit --amend -m 'feat(FUNC-A-001): x' && git push origin HEAD
+yes|git -C . commit -m x; git push
+CASES
+}
+
 test_target_repo_checked_not_session_repo
 test_non_rbd_repo_not_checked
 test_several_rbd_projects_in_repository
@@ -434,6 +456,7 @@ test_draft_ok_prefixes
 test_push_detected_after_other_commands
 test_push_text_not_detected
 test_block_reason_on_stderr
+test_block_hint_for_commit_before_push
 test_hook_runs_from_plugin
 
 echo
