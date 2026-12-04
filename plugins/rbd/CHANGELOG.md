@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.21.0] - 2026-12-04
+
+Feedback from Spit (a pre-commit hook running the full suite refused red `test(ID):` commits).
+
+### Features
+
+- req(CONF-RED-001): an optional expected-failure marker lets red tests pass a project's commit checks
+- conf(CONF-RED-001): test-builder puts `test_tagging.red_marker` (`.rbd/config.yml`, e.g.
+  `@pytest.mark.xfail(strict=True, reason='{id} not implemented')`) on new tests, code-builder removes it, and only
+  it, in the implementation commit; without the key, nothing changes
+
+### Tests
+
+- test(CONF-RED-001): formats, test-builder and code-builder state the red marker rule
+
 ## [0.20.0] - 2026-12-03
 
 Feedback from tinySensor (requirements carrying dated bench evidence) and Windows / monorepo fixes.
