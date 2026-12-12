@@ -118,9 +118,9 @@
 
 **Status:** validated
 
-**Dependencies:** [FUNC-INIT-004](functional.md#func-init-004)
+**Dependencies:** [FUNC-INIT-004](functional.md#func-init-004), [CONF-CATEGORY-001](configuration.md#conf-category-001)
 
-**Description:** The `requirement-analyst` agent engages in dialogue with the user to elicit a new requirement: title, category (FUNC/TECH/PERF/UI/CONF/PLAT), target component, and full description. It also handles update and deletion of existing requirements.
+**Description:** The `requirement-analyst` agent engages in dialogue with the user to elicit a new requirement: title, category (one of `id_format.categories` in `.rbd/config.yml`), target component, and full description. It also handles update and deletion of existing requirements.
 
 ### FUNC-REQ-002
 
