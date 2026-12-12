@@ -221,6 +221,9 @@ requirements/functional.md||git commit -m "feat(X-1): a -- src/main.c"|2
 requirements/functional.md||git commit -m "$(cat <<'EOF'\nfeat(X-1): a\n\nit's a -- src/main.c\nEOF\n)"|2
 requirements/functional.md||git commit -m "feat(X-1): a" && git log -- src/main.c|2
 requirements/functional.md|src/main.c|git commit -m "feat(X-1): a" -- src/main.c && git log -- requirements/functional.md|0
+requirements/functional.md|src/main.c|git commit -m "feat(X-1): a" -- src/main.c 2>&1|0
+requirements/functional.md|src/main.c|git commit -m "feat(X-1): a" -- "src/my file.c"|2
+requirements/functional.md|src/main.c|git commit -i -m "feat(X-1): a" -- src/main.c|2
 CASES
 }
 
