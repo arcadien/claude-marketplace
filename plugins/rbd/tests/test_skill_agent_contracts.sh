@@ -359,12 +359,34 @@ UI-DOC-001|agents/requirement-analyst.md|every requirement ID cited
 CASES
 }
 
+test_explicit_path_commits() {
+  echo "test_explicit_path_commits"
+  # @req: TECH-COMMIT-001
+  # Given the instruction files of the three agents that commit
+  # When they are searched for each rule about the paths they commit
+  # Then every agent states every rule
+  local agent
+  for agent in requirement-analyst test-builder code-builder; do
+    check_cases <<CASES
+TECH-COMMIT-001|agents/$agent.md|git add -- <paths>
+TECH-COMMIT-001|agents/$agent.md|git commit -m .* -- <paths>
+TECH-COMMIT-001|agents/$agent.md|[Nn]ever .*git commit -a.*git add -A.*git add -u.*git add \..*commit without paths
+TECH-COMMIT-001|agents/$agent.md|diff of these paths
+TECH-COMMIT-001|agents/$agent.md|changes [a-z]+ did not make.*stop.*tell the user
+CASES
+  done
+  check_cases <<'CASES'
+TECH-COMMIT-001|agents/code-builder.md|orchestrator hand[a-z]* over.* count as [a-z]+ own
+CASES
+}
+
 test_audit_reports
 test_audit_checks
 test_bench_sheets
 test_workflow_contracts
 test_audit_review_contracts
 test_requirement_lifecycle
+test_explicit_path_commits
 
 echo
 echo "Results: $PASS passed, $FAIL failed"
