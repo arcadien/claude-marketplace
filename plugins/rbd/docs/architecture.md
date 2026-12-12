@@ -1,6 +1,6 @@
 # Architecture — RBD Plugin
 
-Last updated: 2026-11-23 — triggering requirement: [UI-DOC-003](../requirements/ui.md#ui-doc-003)
+Last updated: 2026-12-12 — triggering requirement: [TECH-COMMIT-001](../requirements/technical.md#tech-commit-001)
 
 ---
 
@@ -207,6 +207,7 @@ If a future requirement introduces a component that depends on an external servi
 | [TECH-SEP-002](../requirements/technical.md#tech-sep-002) | code-builder must not modify test files | `code-builder` |
 | [TECH-TAG-001](../requirements/technical.md#tech-tag-001) | Untagged test functions are a hard gate (deprecated, superseded by [FUNC-TEST-002](../requirements/functional.md#func-test-002)) | — |
 | [TECH-FMT-001](../requirements/technical.md#tech-fmt-001) | RBD-cycle commits follow prefix(ID): (plat for PLAT); plan, chore, fix, docs, style, refactor need no ID | `pre-push hook`, `rbd-review`, `test-builder`, `code-builder` |
+| [TECH-COMMIT-001](../requirements/technical.md#tech-commit-001) | Committing agents commit only the paths they changed | `requirement-analyst`, `test-builder`, `code-builder` |
 | [TECH-AUDIT-001](../requirements/technical.md#tech-audit-001) | Audit agents are strictly read-only | `audit-coherence`, `audit-traceability` |
 | [TECH-AGENT-001](../requirements/technical.md#tech-agent-001) | Each phase is delegated to a dedicated agent | `rbd` |
 | [CONF-IDLVL-001](../requirements/configuration.md#conf-idlvl-001) | Configurable intermediate ID classification levels | `init-agent`, `rbd` |
