@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.23.0] - 2026-12-12
+
+Feedback from printer-sidekick (parallel agents sharing one index, a `MECH` category), see `docs/feedback.md`.
+
+### Features
+
+- tech(TECH-COMMIT-001): `requirement-analyst`, `test-builder` and `code-builder` commit only the files they changed,
+  by path (`git commit -m … -- <paths>`), never with `-a`, `git add -A` or a commit without paths
+- tech(TECH-HOOK-003): when a commit names paths after `--`, the plan-file hook checks the changed files under these
+  paths instead of the index; it falls back to the index when a path holds a space or a shell variable
+- conf(CONF-CATEGORY-001): README and `references/formats.md` document how a project adds a category (for example
+  `MECH`), with `feat(<ID>):` and `fix(<ID>):` commits and no new prefix; both now list `PLAT`
+- conf(FUNC-REQ-001,FUNC-REVIEW-005,FUNC-METRICS-001): `requirement-analyst`, `rbd-review` and `rbd-metrics` handle
+  the categories of `.rbd/config.yml`
+
+### Fixes
+
+- fix(TECH-COMMIT-001): agents read `git diff HEAD -- <paths>`, which also shows new files
+
+### Tests
+
+- test(TECH-COMMIT-001): the three committing agents state the explicit-path rules
+- test(TECH-HOOK-003): files named after `--`, and the fallback to the index
+- test(CONF-CATEGORY-001,FUNC-REVIEW-005,FUNC-REQ-001,FUNC-METRICS-001): project categories in the documents, agents
+  and skills
+
 ## [0.22.0] - 2026-12-04
 
 Feedback from Spit (history reworked into req → test → feat, pushes refused on a draft requirement).
