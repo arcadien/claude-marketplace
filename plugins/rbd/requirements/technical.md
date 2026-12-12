@@ -103,3 +103,13 @@
 **Dependencies:** none
 
 **Description:** The `arch-analyst` agent must not write, edit, or delete any requirement file (`requirements/*.md`), the architecture document (`docs/architecture.md`), or any source code file of the target project. Its only permitted write operation is creating or overwriting its output document at `docs/analysis-YYYY-MM-DD.md`.
+
+### TECH-COMMIT-001
+
+**Title:** Committing agents commit only the paths they changed
+
+**Status:** validated
+
+**Dependencies:** [TECH-FMT-001](technical.md#tech-fmt-001)
+
+**Description:** `requirement-analyst`, `test-builder` and `code-builder` may share a working tree and its index with other agents. Each of them stages and commits only the files it created, modified or deleted for the requirement in progress, naming each path: `git add -- <paths>` for new files, then `git commit -m "<message>" -- <paths>`, so that files staged by another agent stay out of the commit. They never use `git commit -a`, `git add -A`, `git add -u`, `git add .` or a commit without paths. Before committing, the agent reads the diff of these paths; if one holds changes it did not make, it stops and tells the user instead of committing. Changes the orchestrator hands over to a resumed `code-builder` count as its own.
