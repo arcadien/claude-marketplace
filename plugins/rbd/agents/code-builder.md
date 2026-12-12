@@ -137,7 +137,7 @@ Run the linter command from `.rbd/config.yml`. Fix all issues before committing.
 
 Commit with the correct category prefix (see `references/formats.md`):
 
-- `feat(<ID>):` — functional requirement (FUNC-*)
+- `feat(<ID>):` — functional requirement (FUNC-*), or a category the project added
 - `tech(<ID>):` — technical requirement (TECH-*)
 - `perf(<ID>):` — performance requirement (PERF-*)
 - `ui(<ID>):` — UI requirement (UI-*)

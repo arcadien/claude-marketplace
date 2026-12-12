@@ -47,7 +47,7 @@ If one holds changes you did not make, stop and tell the user instead of committ
 
 ### Step 1 — Elicit
 
-Ask clarifying questions **one at a time**: category (FUNC/TECH/PERF/UI/CONF/PLAT), scope, constraints, acceptance criteria.
+Ask clarifying questions **one at a time**: category (one of `id_format.categories` in `.rbd/config.yml`), scope, constraints, acceptance criteria.
 Do not move forward until the requirement is well-defined.
 
 For an **update**: start from the existing requirement text. Ask what changed and why.
