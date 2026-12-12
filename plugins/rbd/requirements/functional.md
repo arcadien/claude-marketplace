@@ -628,9 +628,9 @@
 
 **Status:** validated
 
-**Dependencies:** [FUNC-REVIEW-001](functional.md#func-review-001)
+**Dependencies:** [FUNC-REVIEW-001](functional.md#func-review-001), [CONF-CATEGORY-001](configuration.md#conf-category-001)
 
-**Description:** `rbd-review` verifies that all commits in the MR use a prefix the pre-push hook accepts: those of [TECH-FMT-001](technical.md#tech-fmt-001) and the project's extra prefixes ([CONF-PREFIX-001](configuration.md#conf-prefix-001)). An implementation commit's prefix must match the category of at least one ID it cites (`FUNC` → `feat`, `TECH` → `tech`, `PERF` → `perf`, `UI` → `ui`, `CONF` → `conf`, `PLAT` → `plat`). Any other commit generates an R3 finding.
+**Description:** `rbd-review` verifies that all commits in the MR use a prefix the pre-push hook accepts: those of [TECH-FMT-001](technical.md#tech-fmt-001) and the project's extra prefixes ([CONF-PREFIX-001](configuration.md#conf-prefix-001)). An implementation commit's prefix must match the category of at least one ID it cites (`FUNC` → `feat`, `TECH` → `tech`, `PERF` → `perf`, `UI` → `ui`, `CONF` → `conf`, `PLAT` → `plat`, any category the project added → `feat`). Any other commit generates an R3 finding.
 
 ### FUNC-REVIEW-006
 
