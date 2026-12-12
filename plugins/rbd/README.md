@@ -136,7 +136,8 @@ with a prefix that `accepted_prefixes:` allows for that file: the commit-time ve
 commits are not checked.
 
 - Inside Claude Code it runs as a PreToolUse hook on `git commit -m …`, nothing to install. It sees the index, `-a`,
-  and the paths of a `git add` earlier in the same command.
+  and the paths of a `git add` earlier in the same command; or, when the commit names paths after `--`, the changed
+  files under these paths.
 - To also cover commits made by hand, install the git `commit-msg` hook as a shim calling the plugin script (the
   shim picks the newest installed version, so it follows plugin updates):
 

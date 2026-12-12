@@ -90,6 +90,36 @@ json_string() {
 CMD=$(json_string command)
 CWD=$(json_string cwd); [ -z "$CWD" ] && CWD=$PWD
 
+# commit_paths <git commit arguments>: the paths after --, one per line; fails when the index must be checked instead
+# shortcut: paths with spaces, escapes, ~, $ or {} are not parsed and fail; parse them if such paths are committed.
+commit_paths() {
+  local rest=${1//\\$'\n'/ } word seen=""
+  local heredoc=$'^(-[a-zA-Z]*m|--message=)?"\\$\\(cat <<-?[[:blank:]]*[\'"]?([A-Za-z0-9_]+)[\'"]?[[:blank:]]*\n'
+  local redirect='^(&|[0-9]+)?(>>?|<)(&[0-9-]+|[[:blank:]]*[^[:space:];&|()<>]+)'
+  local token=$'^([^[:space:]\'"`\\;&|()<>]|\\\\.|\'[^\']*\'|"([^"\\]|\\\\.)*")+'
+  while :; do
+    rest=${rest#"${rest%%[![:blank:]]*}"}
+    if [[ $rest =~ $heredoc ]]; then  # skipped whole: its body may hold quotes, && or --
+      word=$'\n'${BASH_REMATCH[2]}$'\n'
+      [[ $rest == *"$word"* ]] || return 1
+      rest=${rest#*"$word"}; rest=${rest#*\)\"}
+    elif [[ $rest =~ $redirect ]]; then
+      rest=${rest:${#BASH_REMATCH[0]}}
+    elif [[ $rest =~ $token ]]; then
+      word=${BASH_REMATCH[0]}; rest=${rest:${#word}}
+      if [ -z "$seen" ]; then
+        case "$word" in --) seen=1 ;; -i|--include) return 1 ;; esac  # -i commits the index too
+        continue
+      fi
+      case "$word" in \"*\"|\'*\') word=${word:1:${#word}-2} ;; esac
+      [[ $word =~ [[:space:]\"\'\\\$\{~] ]] && return 1
+      printf '%s\n' "$word"
+    else
+      [[ $rest =~ ^($|[$'\n'\;\&\|\)]) ]]; return
+    fi
+  done
+}
+
 # git commit at the start of the command or after a shell separator, not when it is only text (TECH-HOOK-001)
 SEP=$'(^|;|&&|[|]|\n|[(`])[[:space:]]*'
 GIT_COMMIT='git([[:space:]]+-C[[:space:]]+([^[:space:];&|)]+))?[[:space:]]+commit([[:space:]]|$)'
@@ -131,13 +161,20 @@ if [[ $MSG_FLAG == -*a*m || " $ARGS" =~ [[:space:]](-a|--all)[[:space:]] ]]; the
 fi
 REST=$BEFORE
 while [[ $REST =~ git[[:space:]]+add[[:space:]]+([^;&|$'\n']*) ]]; do
-  read -ra ADD_ARGS <<< "${BASH_REMATCH[1]}"
+  read -ra ADD_ARGS <<< "${BASH_REMATCH[1]//[\"\']/}"
   FILES+=$'\n'$(git -C "$DIR" add --dry-run "${ADD_ARGS[@]}" 2>/dev/null \
     | sed -nE "s/^(add|remove) '(.*)'$/\2/p" | while IFS= read -r f; do
       git -C "$DIR" ls-files --full-name --error-unmatch -- "$f" 2>/dev/null \
         || git -C "$DIR" ls-files --full-name -o -- "$f"; done)
   REST=${REST#*"${BASH_REMATCH[0]}"}
 done
+# paths after --: git commits the changed files under them instead of the index, and the new files just added
+if PATHS=$(commit_paths "$ARGS") && [ -n "$PATHS" ]; then
+  mapfile -t PATH_LIST <<< "$PATHS"
+  BASE=$(git -C "$REPO" rev-parse -q --verify HEAD || git -C "$REPO" hash-object -t tree --stdin </dev/null)
+  CHANGED=$(git -C "$DIR" diff --name-only "$BASE" -- "${PATH_LIST[@]}" 2>/dev/null) \
+    && FILES=$CHANGED$'\n'$(grep -Fxf <(git -C "$DIR" ls-files --full-name -o -- "${PATH_LIST[@]}") <<< "$FILES")
+fi
 mapfile -t FILE_LIST < <(printf '%s\n' "$FILES" | grep -v '^$' | sort -u)
 
 REASON=$(refusal "$REPO" "$SUBJECT" "${FILE_LIST[@]}")
