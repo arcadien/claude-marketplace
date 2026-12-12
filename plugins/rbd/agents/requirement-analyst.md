@@ -31,6 +31,18 @@ All three paths go through the same analysis pipeline before committing anything
 
 ---
 
+## Commits
+
+This applies to every commit below.
+Other agents may share the working tree and the index.
+Commit only files you created, modified or deleted for the requirement in progress, and name each path:
+`git add -- <paths>` for new files, then `git commit -m "<message>" -- <paths>`.
+Never use `git commit -a`, `git add -A`, `git add -u`, `git add .` or a commit without paths.
+Read the diff of these paths before committing.
+If one holds changes you did not make, stop and tell the user instead of committing.
+
+---
+
 ## Phase 2 — Requirement Discussion
 
 ### Step 1 — Elicit
