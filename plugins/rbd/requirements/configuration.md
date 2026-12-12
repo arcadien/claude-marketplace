@@ -91,3 +91,13 @@
 **Dependencies:** [CONF-TAG-001](configuration.md#conf-tag-001), [FUNC-TEST-002](functional.md#func-test-002)
 
 **Description:** A project whose commit checks refuse any failing test (a pre-commit hook running the whole suite) may declare, in `.rbd/config.yml` as `test_tagging.red_marker`, a marker that makes the test runner expect a failure, `{id}` standing for the requirement ID (for example `@pytest.mark.xfail(strict=True, reason='{id} not implemented')`). `test-builder` puts the marker on every new test function next to its tag, so the `test(<ID>):` commit passes those checks while its tests are still red. `code-builder` removes the marker, and only the marker, from the tests of the requirement in the implementation commit: that is the one change it may make to a test file. A strict marker turns a marker left behind into a failure once the test passes. Without the key, tests are committed red without a marker, as before.
+
+### CONF-CATEGORY-001
+
+**Title:** Project-specific requirement categories
+
+**Status:** validated
+
+**Dependencies:** [CONF-PLAT-001](configuration.md#conf-plat-001), [TECH-FMT-001](technical.md#tech-fmt-001), [FUNC-COMMIT-001](functional.md#func-commit-001)
+
+**Description:** A project may add its own requirement categories (for example `MECH` for mechanical parts) to `id_format.categories` in `.rbd/config.yml`, next to the standard ones. The README and `references/formats.md` document the procedure: in one `plan:` commit, add the category to `id_format.categories`, create its requirement file (for example `requirements/mechanical.md`) and list that file in `.rbd/plan-files.yml`, with `req` among its `accepted_prefixes`. Implementation commits of an added category use `feat(<ID>):`, and corrections may use `fix(<ID>):`; no commit prefix is created. `requirement-analyst` offers the categories of `.rbd/config.yml`, not a fixed list. Both documents list all six standard categories, `PLAT` included.

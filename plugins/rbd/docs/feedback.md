@@ -19,3 +19,13 @@ A test in a throwaway repository showed that the plan-file hook (`PreToolUse` en
 source file was refused because another plan file was staged.
 
 Requirements: [TECH-HOOK-003](../requirements/technical.md#tech-hook-003)
+
+## 2026-12-12 — No documented way to add a requirement category
+
+The printer-sidekick project needed a `MECH` category. Adding it took a `plan:` commit on `config.yml` and
+`plan-files.yml` that no document described, and the review check and the metrics knew only the six fixed categories.
+
+Requirements: [CONF-CATEGORY-001](../requirements/configuration.md#conf-category-001),
+[FUNC-REVIEW-005](../requirements/functional.md#func-review-005),
+[FUNC-REQ-001](../requirements/functional.md#func-req-001),
+[FUNC-METRICS-001](../requirements/functional.md#func-metrics-001)
