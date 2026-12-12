@@ -812,9 +812,9 @@
 
 **Status:** validated
 
-**Dependencies:** [CONF-IDLVL-001](configuration.md#conf-idlvl-001)
+**Dependencies:** [CONF-IDLVL-001](configuration.md#conf-idlvl-001), [CONF-CATEGORY-001](configuration.md#conf-category-001)
 
-**Description:** The `rbd-metrics` skill reads all requirement files and counts, per main category (FUNC, TECH, PERF, UI, CONF, PLAT) and per subcategory, the total number of validated requirements and how many have at least one `test(ID):` commit. Output is an ASCII structured list printed to stdout:
+**Description:** The `rbd-metrics` skill reads all requirement files and counts, per main category listed in `id_format.categories` of `.rbd/config.yml` (FUNC, TECH, PERF, UI, CONF and PLAT without that key) and per subcategory, the total number of validated requirements and how many have at least one `test(ID):` commit. Output is an ASCII structured list printed to stdout:
 
 ```text
 FUNC  (12 validated)
