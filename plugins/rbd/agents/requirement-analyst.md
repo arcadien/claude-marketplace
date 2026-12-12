@@ -38,7 +38,7 @@ Other agents may share the working tree and the index.
 Commit only files you created, modified or deleted for the requirement in progress, and name each path:
 `git add -- <paths>` for new files, then `git commit -m "<message>" -- <paths>`.
 Never use `git commit -a`, `git add -A`, `git add -u`, `git add .` or a commit without paths.
-Read the diff of these paths before committing.
+Read the diff of these paths before committing, after the `git add`: `git diff HEAD -- <paths>`.
 If one holds changes you did not make, stop and tell the user instead of committing.
 
 ---
