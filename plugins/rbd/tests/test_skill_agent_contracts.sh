@@ -277,7 +277,8 @@ FUNC-ORCH-001|skills/rbd/SKILL.md|after .test\(ID\):. with no implementation com
 FUNC-ORCH-002|skills/rbd/SKILL.md|ask the user what they want to work on
 FUNC-ORCH-004|skills/rbd/SKILL.md|Dispatch the .test-builder. agent
 TECH-AGENT-001|skills/rbd/SKILL.md|does not perform requirement analysis, test writing, or code implementation directly
-FUNC-REQ-001|agents/requirement-analyst.md|FUNC/TECH/PERF/UI/CONF/PLAT
+FUNC-REQ-001|agents/requirement-analyst.md|id_format\.categories
+FUNC-REQ-001|agents/requirement-analyst.md|!FUNC/TECH/PERF/UI/CONF/PLAT
 FUNC-REQ-002|agents/requirement-analyst.md|> 100 words
 FUNC-REQ-002|agents/requirement-analyst.md|SPLIT REQUIRED
 FUNC-REQ-003|agents/requirement-analyst.md|Semantic overlap check
@@ -380,6 +381,36 @@ TECH-COMMIT-001|agents/code-builder.md|orchestrator hand[a-z]* over.* count as [
 CASES
 }
 
+test_project_categories() {
+  echo "test_project_categories"
+  # @req: CONF-CATEGORY-001
+  # @req: FUNC-REVIEW-005
+  # @req: FUNC-METRICS-001
+  # Given the two documents of the procedure and the files that use the categories
+  # When they are searched for each rule about the categories a project adds
+  # Then every rule is stated
+  local doc
+  for doc in README.md skills/rbd/references/formats.md; do
+    check_cases <<CASES
+CONF-CATEGORY-001|$doc|one .plan:. commit
+CONF-CATEGORY-001|$doc|id_format\.categories
+CONF-CATEGORY-001|$doc|requirements/mechanical\.md
+CONF-CATEGORY-001|$doc|.req. [a-z ]*.accepted_prefixes
+CONF-CATEGORY-001|$doc|added categor.*feat\(
+CONF-CATEGORY-001|$doc|fix\(<?ID>?\)
+CASES
+  done
+  check_cases <<'CASES'
+CONF-CATEGORY-001|README.md|PLAT-.*plat\(ID\)
+CONF-CATEGORY-001|skills/rbd/references/formats.md|categories: \[FUNC, TECH, PERF, UI, CONF, PLAT\]
+CONF-CATEGORY-001|agents/code-builder.md|feat\(<ID>\).*added
+FUNC-REVIEW-005|skills/rbd-review/SKILL.md|added.*feat\(ID\)
+FUNC-METRICS-001|skills/rbd-metrics/SKILL.md|id_format\.categories
+FUNC-METRICS-001|skills/rbd-metrics/SKILL.md|FUNC.*TECH.*PERF.*UI.*CONF.*PLAT.* without that key
+FUNC-METRICS-001|skills/rbd-metrics/SKILL.md|!Categories recognized: .FUNC
+CASES
+}
+
 test_audit_reports
 test_audit_checks
 test_bench_sheets
@@ -387,6 +418,7 @@ test_workflow_contracts
 test_audit_review_contracts
 test_requirement_lifecycle
 test_explicit_path_commits
+test_project_categories
 
 echo
 echo "Results: $PASS passed, $FAIL failed"
