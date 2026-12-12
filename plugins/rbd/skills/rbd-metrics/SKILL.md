@@ -27,8 +27,8 @@ Read all `requirements/*.md` files. For each requirement entry found:
 - Extract the `status:` field.
 - Keep only requirements whose `status: validated`. Draft, proposed, and
   deprecated requirements are excluded from all counts.
-- Parse the category (first segment: `FUNC`, `TECH`, `PERF`, `UI`, `CONF`,
-  `PLAT`) and subcategory (second segment, e.g. `AUTH`, `DATA`, `PUSH`)
+- Parse the category (first segment, see Constraints) and subcategory
+  (second segment, e.g. `AUTH`, `DATA`, `PUSH`)
   from each validated requirement ID.
 
 ## Step 2 — Scan Git Log for test Commits
@@ -137,6 +137,7 @@ The computation is strictly read-only. No file is written.
 - **Read-only**: this skill never writes, modifies, or deletes any file.
 - **Stdout only**: all output is printed to stdout. No file is written.
 - Only requirements with `status: validated` are counted.
-- Categories recognized: `FUNC`, `TECH`, `PERF`, `UI`, `CONF`, `PLAT`.
+- Categories: those of `id_format.categories` in `.rbd/config.yml`, or
+  `FUNC`, `TECH`, `PERF`, `UI`, `CONF` and `PLAT` without that key.
 - The skill reads the requirements directory on every invocation (no
   caching).

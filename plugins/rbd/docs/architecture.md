@@ -1,6 +1,6 @@
 # Architecture — RBD Plugin
 
-Last updated: 2026-11-23 — triggering requirement: [UI-DOC-003](../requirements/ui.md#ui-doc-003)
+Last updated: 2026-12-12 — triggering requirement: [CONF-CATEGORY-001](../requirements/configuration.md#conf-category-001)
 
 ---
 
@@ -87,17 +87,17 @@ Last updated: 2026-11-23 — triggering requirement: [UI-DOC-003](../requirement
 |---|---|---|
 | `rbd` | Skill / Orchestrator | Phase detection from config and git state; assembles context; routes agent return signals including `ARCH MISMATCH` (re-dispatches `requirement-analyst` to fix architecture or revise requirement); `/rbd release <tag>` gate on bench sheets; no domain logic ([TECH-AGENT-001](../requirements/technical.md#tech-agent-001)) |
 | `init-agent` | Agent | Negotiates ID format, language/framework, linter; generates all initial project files; performs initial commit |
-| `requirement-analyst` | Agent | Requirement elicitation via dialogue; challenge (size, overlap, consistency, specification not plan); architecture coherence check; DI constraint identification; updates `docs/architecture.md` |
+| `requirement-analyst` | Agent | Requirement elicitation via dialogue, offering the categories of `.rbd/config.yml`; challenge (size, overlap, consistency, specification not plan); architecture coherence check; DI constraint identification; updates `docs/architecture.md` |
 | `test-builder` | Agent | Generates integration tests in GWT structure, or a tagged bench sheet and its `bring-up.md` entry for a manual hardware check; emits `NO NATIVE TEST` for build or inspection verification; enforces requirement ID tags; runs linter before commit; emits `TOO_LARGE` signal; never touches production code |
 | `code-builder` | Agent | Reads test contracts; proposes design alternatives; verifies architectural boundary before writing any file (emits `ARCH MISMATCH` if a planned file cannot be mapped to a declared component); implements production code; runs full test suite and linter before commit; emits `SCOPE TOO WIDE` signal; never touches test files |
 | `rbd-audit` | Skill | Dispatches `audit-coherence` and `audit-traceability` in parallel; merges and deduplicates findings; generates timestamped report; resolves findings with user |
 | `audit-coherence` | Agent | Read-only; performs C1 (overlap), C2 (precision, no test information), C3 (dependency validity), C4 (circular deps), C5 (architecture coherence) checks |
 | `audit-traceability` | Agent | Read-only; performs T1 (test coverage, software tests or bench sheets), T2 (tag validity), T3 (impl coverage), T4 (plan file coverage), T5 (architecture currency), T6 (test structure), T7 (PLAT derives_from traceability), T8 (requirement ID links, via `rbd_links.py --check`) checks |
-| `rbd-metrics` | Skill | Reads all requirement files and git log; computes validated requirement counts and `test(ID):` commit coverage per category and subcategory, bench-only coverage counted apart; prints ASCII structured report to stdout; supports `--json` and `--latency` flags; strictly read-only |
+| `rbd-metrics` | Skill | Reads all requirement files and git log; computes validated requirement counts and `test(ID):` commit coverage per category listed in `.rbd/config.yml` and per subcategory, bench-only coverage counted apart; prints ASCII structured report to stdout; supports `--json` and `--latency` flags; strictly read-only |
 | `rbd-review` | Skill | Triggered manually by MR/PR number or by `rbd` Phase 6; performs R1–R4 checks; generates review report; emits `REVIEW PASSED` or `REVIEW FAILED` |
 | `rbd-links` | Skill + script | Runs `rbd_links.py`: links every cited requirement ID in `requirements/*.md` and `docs/architecture.md` to its heading; `--check` lists broken or missing links without writing |
 | `pre-push hook` | Hook (PreToolUse) | Intercepts `git push` Bash calls; checks open audit findings; validates commit alignment |
-| `plan-file hook` | Hook (PreToolUse + git commit-msg) | Refuses a commit changing a plan file unless its prefix is `plan:` or accepted for that file in `.rbd/plan-files.yml` |
+| `plan-file hook` | Hook (PreToolUse + git commit-msg) | Refuses a commit changing a plan file unless its prefix is `plan:` or accepted for that file in `.rbd/plan-files.yml`; checks the paths named after `--` when the commit has them, the index otherwise |
 | `rbd-arch-analyze` | Skill | Dispatches `arch-analyst`; provides full project context (requirements and `docs/architecture.md` of the target project); confirms output path to the user |
 | `arch-analyst` | Agent | Read-only; infers software components of the target project from requirement files and `docs/architecture.md`; produces `docs/analysis-YYYY-MM-DD.md` containing one global component partitioning diagram (`graph LR` or `classDiagram`) and one per-component diagram (`flowchart` or `stateDiagram`) for each identified software component |
 
@@ -113,6 +113,7 @@ Last updated: 2026-11-23 — triggering requirement: [UI-DOC-003](../requirement
 | `UI` | PIM | User-interface and documentation conventions | no |
 | `CONF` | PIM | Configuration structure and negotiation | no |
 | `PLAT` | PSM | Platform-specific realization of a FUNC or TECH requirement on a concrete technology target (protocol, library, runtime). Every validated PLAT requirement must carry a `derives_from:` field linking to the parent FUNC or TECH requirement it realizes. | yes |
+| Added by the project (e.g. `MECH`) | — | Any category the project adds to `id_format.categories` in `.rbd/config.yml`, with its own requirement file; implementation commits use `feat` ([CONF-CATEGORY-001](../requirements/configuration.md#conf-category-001)) | no |
 
 ---
 
@@ -142,7 +143,7 @@ If a future requirement introduces a component that depends on an external servi
 | [FUNC-INIT-002](../requirements/functional.md#func-init-002) | Test framework and language elicitation | `init-agent` |
 | [FUNC-INIT-003](../requirements/functional.md#func-init-003) | Linter command elicitation | `init-agent` |
 | [FUNC-INIT-004](../requirements/functional.md#func-init-004) | Creation of all project files and initial commit | `init-agent` |
-| [FUNC-REQ-001](../requirements/functional.md#func-req-001) | Requirement elicitation via dialogue | `requirement-analyst` |
+| [FUNC-REQ-001](../requirements/functional.md#func-req-001) | Requirement elicitation via dialogue, categories read from the config | `requirement-analyst` |
 | [FUNC-REQ-002](../requirements/functional.md#func-req-002) | Requirement size challenge | `requirement-analyst` |
 | [FUNC-REQ-003](../requirements/functional.md#func-req-003) | Semantic overlap challenge | `requirement-analyst` |
 | [FUNC-REQ-004](../requirements/functional.md#func-req-004) | Consistency challenge | `requirement-analyst` |
@@ -191,7 +192,7 @@ If a future requirement introduces a component that depends on an external servi
 | [FUNC-REVIEW-001](../requirements/functional.md#func-review-001) | Manual review trigger by MR number or URL | `rbd-review` |
 | [FUNC-REVIEW-003](../requirements/functional.md#func-review-003) | R1 check — cited IDs have a status the hook accepts | `rbd-review` |
 | [FUNC-REVIEW-004](../requirements/functional.md#func-review-004) | R2 check — uncovered behaviors via inference | `rbd-review` |
-| [FUNC-REVIEW-005](../requirements/functional.md#func-review-005) | R3 check — commit prefix consistency | `rbd-review` |
+| [FUNC-REVIEW-005](../requirements/functional.md#func-review-005) | R3 check — commit prefix consistency, `feat` for added categories | `rbd-review` |
 | [FUNC-REVIEW-006](../requirements/functional.md#func-review-006) | R4 check — test presence for each impl commit, build/inspection exempt | `rbd-review` |
 | [FUNC-REVIEW-007](../requirements/functional.md#func-review-007) | Review report generation | `rbd-review` |
 | [FUNC-PUSH-001](../requirements/functional.md#func-push-001) | Block push if the latest audit report (review reports ignored) has open findings | `pre-push hook` |
@@ -202,11 +203,12 @@ If a future requirement introduces a component that depends on an external servi
 | [PERF-AUDIT-001](../requirements/performance.md#perf-audit-001) | Coherence and traceability audit agents run in parallel | `rbd-audit` |
 | [TECH-HOOK-001](../requirements/technical.md#tech-hook-001) | PreToolUse Bash hook for git push interception | `pre-push hook` |
 | [TECH-HOOK-002](../requirements/technical.md#tech-hook-002) | Hook checks the repository being pushed, only an RBD project | `pre-push hook` |
-| [TECH-HOOK-003](../requirements/technical.md#tech-hook-003) | Plan file gate as PreToolUse hook on git commit and as git commit-msg hook | `plan-file hook` |
+| [TECH-HOOK-003](../requirements/technical.md#tech-hook-003) | Plan file gate as PreToolUse hook on git commit and as git commit-msg hook; paths after `--` replace the index | `plan-file hook` |
 | [TECH-SEP-001](../requirements/technical.md#tech-sep-001) | test-builder must not modify production code | `test-builder` |
 | [TECH-SEP-002](../requirements/technical.md#tech-sep-002) | code-builder must not modify test files | `code-builder` |
 | [TECH-TAG-001](../requirements/technical.md#tech-tag-001) | Untagged test functions are a hard gate (deprecated, superseded by [FUNC-TEST-002](../requirements/functional.md#func-test-002)) | — |
 | [TECH-FMT-001](../requirements/technical.md#tech-fmt-001) | RBD-cycle commits follow prefix(ID): (plat for PLAT); plan, chore, fix, docs, style, refactor need no ID | `pre-push hook`, `rbd-review`, `test-builder`, `code-builder` |
+| [TECH-COMMIT-001](../requirements/technical.md#tech-commit-001) | Committing agents commit only the paths they changed | `requirement-analyst`, `test-builder`, `code-builder` |
 | [TECH-AUDIT-001](../requirements/technical.md#tech-audit-001) | Audit agents are strictly read-only | `audit-coherence`, `audit-traceability` |
 | [TECH-AGENT-001](../requirements/technical.md#tech-agent-001) | Each phase is delegated to a dedicated agent | `rbd` |
 | [CONF-IDLVL-001](../requirements/configuration.md#conf-idlvl-001) | Configurable intermediate ID classification levels | `init-agent`, `rbd` |
@@ -221,10 +223,11 @@ If a future requirement introduces a component that depends on an external servi
 | [FUNC-ANALYZE-004](../requirements/functional.md#func-analyze-004) | arch-analyst performs a code-vs-architecture coherence scan | `arch-analyst` |
 | [TECH-ANALYST-001](../requirements/technical.md#tech-analyst-001) | arch-analyst write access limited to output document | `arch-analyst` |
 | [CONF-PLAT-001](../requirements/configuration.md#conf-plat-001) | PLAT as a recognized requirement category in config | `init-agent`, `rbd` |
+| [CONF-CATEGORY-001](../requirements/configuration.md#conf-category-001) | Project-specific requirement categories | `rbd`, `requirement-analyst`, `code-builder` |
 | [FUNC-AUDIT-016](../requirements/functional.md#func-audit-016) | T7 check — derives_from traceability for PLAT requirements | `audit-traceability` |
 | [UI-DOC-002](../requirements/ui.md#ui-doc-002) | Markdown hyperlinks for derives_from references in PLAT requirements | `requirement-analyst` |
 | [UI-DOC-003](../requirements/ui.md#ui-doc-003) | Requirement fields as separate paragraphs | `requirement-analyst`, `pre-push hook`, `rbd-links`, `audit-traceability` |
-| [FUNC-METRICS-001](../requirements/functional.md#func-metrics-001) | Coverage metrics report per category and subcategory, bench counted apart | `rbd-metrics` |
+| [FUNC-METRICS-001](../requirements/functional.md#func-metrics-001) | Coverage metrics report per configured category and subcategory, bench counted apart | `rbd-metrics` |
 | [FUNC-METRICS-002](../requirements/functional.md#func-metrics-002) | Opt-in req-to-green latency per requirement | `rbd-metrics` |
 | [FUNC-RELEASE-001](../requirements/functional.md#func-release-001) | Release gate on bench sheets | `rbd` |
 | [FUNC-LINKS-001](../requirements/functional.md#func-links-001) | rbd-links skill links every cited requirement ID | `rbd-links` |

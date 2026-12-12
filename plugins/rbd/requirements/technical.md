@@ -30,7 +30,7 @@
 
 **Dependencies:** [TECH-HOOK-001](technical.md#tech-hook-001), [TECH-HOOK-002](technical.md#tech-hook-002)
 
-**Description:** One script of the plugin, `hooks/rbd-plan-file-check.sh`, holds the check of [FUNC-COMMIT-001](functional.md#func-commit-001) and has two entry points. As a `PreToolUse` hook on Bash tool calls, registered in `hooks/hooks.json`, it acts on commands that run `git commit` with a `-m` message, and only those, detected as `git push` is in [TECH-HOOK-001](technical.md#tech-hook-001); it takes the subject from the message, including a heredoc message, and the files from the index, plus the tracked changes with `-a` and the paths of a `git add` earlier in the same command. The repository is found as in [TECH-HOOK-002](technical.md#tech-hook-002), and a repository with no RBD project is not checked. It blocks with exit code 2 and the reason on stderr. As a git `commit-msg` hook, called with the message file, it takes the subject from that file and the files from the index, and refuses with exit code 1 and the reason on stderr; this entry also covers commits made outside Claude, and each project installs it as a shim calling the plugin script. A commit with no `-m` message seen by the PreToolUse entry is left to the `commit-msg` entry.
+**Description:** One script of the plugin, `hooks/rbd-plan-file-check.sh`, holds the check of [FUNC-COMMIT-001](functional.md#func-commit-001) and has two entry points. As a `PreToolUse` hook on Bash tool calls, registered in `hooks/hooks.json`, it acts on commands that run `git commit` with a `-m` message, and only those, detected as `git push` is in [TECH-HOOK-001](technical.md#tech-hook-001); it takes the subject from the message, including a heredoc message, and the files from the index, plus the tracked changes with `-a` and the paths of a `git add` earlier in the same command; when the commit names paths after `--`, it takes the changed files under these paths instead. The repository is found as in [TECH-HOOK-002](technical.md#tech-hook-002), and a repository with no RBD project is not checked. It blocks with exit code 2 and the reason on stderr. As a git `commit-msg` hook, called with the message file, it takes the subject from that file and the files from the index, and refuses with exit code 1 and the reason on stderr; this entry also covers commits made outside Claude, and each project installs it as a shim calling the plugin script. A commit with no `-m` message seen by the PreToolUse entry is left to the `commit-msg` entry.
 
 ### TECH-SEP-001
 
@@ -103,3 +103,13 @@
 **Dependencies:** none
 
 **Description:** The `arch-analyst` agent must not write, edit, or delete any requirement file (`requirements/*.md`), the architecture document (`docs/architecture.md`), or any source code file of the target project. Its only permitted write operation is creating or overwriting its output document at `docs/analysis-YYYY-MM-DD.md`.
+
+### TECH-COMMIT-001
+
+**Title:** Committing agents commit only the paths they changed
+
+**Status:** validated
+
+**Dependencies:** [TECH-FMT-001](technical.md#tech-fmt-001)
+
+**Description:** `requirement-analyst`, `test-builder` and `code-builder` may share a working tree and its index with other agents. Each of them stages and commits only the files it created, modified or deleted for the requirement in progress, naming each path: `git add -- <paths>` for new files, then `git commit -m "<message>" -- <paths>`, so that files staged by another agent stay out of the commit. They never use `git commit -a`, `git add -A`, `git add -u`, `git add .` or a commit without paths. Before committing, the agent reads the diff of these paths; if one holds changes it did not make, it stops and tells the user instead of committing. Changes the orchestrator hands over to a resumed `code-builder` count as its own.

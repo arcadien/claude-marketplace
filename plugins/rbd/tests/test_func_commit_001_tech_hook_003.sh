@@ -191,6 +191,42 @@ yes|git -C @R@ commit -m "docs: reword"|2
 CASES
 }
 
+test_pretool_commit_paths() {
+  echo "test_pretool_commit_paths"
+  # @req: TECH-HOOK-003
+  local n=0 staged modified cmd expected r f
+  # staged files | files changed but not staged | command | expected exit (2 blocked)
+  while IFS='|' read -r staged modified cmd expected; do
+    n=$((n + 1))
+    # Given an RBD repository with staged and unstaged changes (requirements/new.md is untracked)
+    r=$(new_repo "paths$n" 2>/dev/null)
+    for f in $staged; do touch_file "$r" "$f" && git -C "$r" add "$f" 2>/dev/null; done
+    for f in $modified; do touch_file "$r" "$f"; done
+    cmd=${cmd//@R@/$r}
+    # When Claude runs a commit, with or without paths after --
+    # Then the changed files under these paths are checked, or the index without paths
+    assert_rc "$cmd" "$expected" "$(pretool "$r" "$(printf '%b' "$cmd")")"
+  done <<'CASES'
+|requirements/functional.md|git commit -m "feat(X-1): a" -- requirements/functional.md|2
+|requirements/functional.md|git commit -m "req(X-1): a" -- requirements/functional.md|0
+|requirements/functional.md|git commit -m "feat(X-1): a" -- requirements|2
+requirements/functional.md|src/main.c|git commit -m "feat(X-1): a" -- src/main.c|0
+|requirements/new.md|git add -- requirements/new.md && git commit -m "feat(X-1): a" -- requirements/new.md|2
+|src/main.c requirements/functional.md|git commit -m "feat(X-1): a" -- src/main.c requirements/functional.md|2
+|requirements/functional.md|git commit -m "feat(X-1): a" -- "requirements/functional.md"|2
+|requirements/functional.md|cd @R@/requirements && git commit -m "feat(X-1): a" -- functional.md|2
+|requirements/functional.md|git commit -m "$(cat <<'EOF'\nfeat(X-1): a\n\nit's a && b\nEOF\n)" -- requirements/functional.md|2
+requirements/functional.md|src/main.c|git commit -m "$(cat <<'EOF'\nfeat(X-1): a\n\nit's a && b\nEOF\n)" -- src/main.c|0
+requirements/functional.md||git commit -m "feat(X-1): a -- src/main.c"|2
+requirements/functional.md||git commit -m "$(cat <<'EOF'\nfeat(X-1): a\n\nit's a -- src/main.c\nEOF\n)"|2
+requirements/functional.md||git commit -m "feat(X-1): a" && git log -- src/main.c|2
+requirements/functional.md|src/main.c|git commit -m "feat(X-1): a" -- src/main.c && git log -- requirements/functional.md|0
+requirements/functional.md|src/main.c|git commit -m "feat(X-1): a" -- src/main.c 2>&1|0
+requirements/functional.md|src/main.c|git commit -m "feat(X-1): a" -- "src/my file.c"|2
+requirements/functional.md|src/main.c|git commit -i -m "feat(X-1): a" -- src/main.c|2
+CASES
+}
+
 test_pretool_block_reason_on_stderr() {
   echo "test_pretool_block_reason_on_stderr"
   # @req: TECH-HOOK-003
@@ -241,6 +277,7 @@ test_prefix_per_plan_file
 test_refusal_names_files_and_prefixes
 test_real_commits_through_shim
 test_pretool_commands
+test_pretool_commit_paths
 test_pretool_block_reason_on_stderr
 test_pretool_repositories
 test_hook_registered_for_bash

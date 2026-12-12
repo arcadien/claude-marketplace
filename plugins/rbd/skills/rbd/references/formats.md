@@ -4,7 +4,7 @@
 
 ```yaml
 id_format:
-  categories: [FUNC, TECH, PERF, UI, CONF]
+  categories: [FUNC, TECH, PERF, UI, CONF, PLAT]
   levels: ["domain", "feature"]       # intermediate level names — negotiated at init
   example: "FUNC-AUTH-LOGIN-001"
 
@@ -63,6 +63,24 @@ accepted_prefixes:
 The same rules are applied at commit time by the plan file commit gate (`hooks/rbd-plan-file-check.sh`).
 
 Update this file whenever a new workflow file is added to the project. The update itself is a `plan:` commit.
+
+## Adding a category
+
+A project may add its own categories (for example `MECH` for mechanical parts) next to the standard ones, in one `plan:` commit:
+
+1. Add the category to `id_format.categories` in `.rbd/config.yml`.
+2. Create its requirement file, for example `requirements/mechanical.md`.
+3. List that file in `.rbd/plan-files.yml`, with `req` among its `accepted_prefixes`, next to `plan`:
+
+```yaml
+plan_files:
+  - requirements/mechanical.md
+
+accepted_prefixes:
+  requirements/mechanical.md: [req, plan]
+```
+
+Implementation commits of an added category use `feat(<ID>):`, and corrections may use `fix(<ID>):`. No new commit prefix is created.
 
 ## `requirements/<category>.md`
 

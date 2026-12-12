@@ -137,7 +137,7 @@ Run the linter command from `.rbd/config.yml`. Fix all issues before committing.
 
 Commit with the correct category prefix (see `references/formats.md`):
 
-- `feat(<ID>):` — functional requirement (FUNC-*)
+- `feat(<ID>):` — functional requirement (FUNC-*), or a category the project added
 - `tech(<ID>):` — technical requirement (TECH-*)
 - `perf(<ID>):` — performance requirement (PERF-*)
 - `ui(<ID>):` — UI requirement (UI-*)
@@ -148,6 +148,14 @@ Commit as soon as the linter and the full suite are green. The commit body lists
 for example `Checks: lint, build, full test suite (42 passed)`.
 
 With a `NO NATIVE TEST` reason, the commit body carries it on its own line: `No test: <reason>`.
+
+Other agents may share the working tree and the index.
+Commit only files you created, modified or deleted for the requirement in progress, and name each path:
+`git add -- <paths>` for new files, then `git commit -m "<message>" -- <paths>`.
+Never use `git commit -a`, `git add -A`, `git add -u`, `git add .` or a commit without paths.
+Read the diff of these paths before committing, after the `git add`: `git diff HEAD -- <paths>`.
+If one holds changes you did not make, stop and tell the user instead of committing.
+Changes the orchestrator hands over on resume count as your own.
 
 If the commit unavoidably covers more than one requirement, use the multi-requirement format and explicitly warn the user:
 

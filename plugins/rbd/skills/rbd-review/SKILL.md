@@ -60,6 +60,7 @@ For a merged PR, check that its head commit reached the default branch:
   - `UI-*` → must use `ui(ID):`
   - `CONF-*` → must use `conf(ID):`
   - `PLAT-*` → must use `plat(ID):`
+  - Any category the project added → must use `feat(ID):`
   - Architecture updates → must use `arch(ID):` where ID is any validated requirement
 - Flag mismatches. A multi-requirement commit is accepted when its prefix matches one of its IDs; note whether
   splitting was feasible.

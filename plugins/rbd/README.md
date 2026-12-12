@@ -48,7 +48,7 @@ flowchart TD
 
     P3 --> P4["Phase 4 · Tests  TDD red\ntest-builder\ncommit: test(ID): ..."]
     P4 -- TOO_LARGE --> P2
-    P4 -- TESTS COMMITTED --> P5["Phase 5 · Implementation  TDD green\ncode-builder\ncommit: feat/tech/perf/ui/conf(ID): ..."]
+    P4 -- TESTS COMMITTED --> P5["Phase 5 · Implementation  TDD green\ncode-builder\ncommit: feat/tech/perf/ui/conf/plat(ID): ..."]
 
     P5 -- SCOPE TOO WIDE --> P2
     P5 -- IMPLEMENTATION COMMITTED --> P6["Phase 6 · Pre-push\naudit findings · commit alignment\nrbd-review if remote MR exists"]
@@ -104,6 +104,7 @@ requirements/
   performance.md      # PERF-* requirements
   ui.md               # UI-* requirements
   configuration.md    # CONF-* requirements
+  platform.md         # PLAT-* requirements
 
 audits/
   exclusions.yml                     # justified audit exclusions
@@ -136,7 +137,8 @@ with a prefix that `accepted_prefixes:` allows for that file: the commit-time ve
 commits are not checked.
 
 - Inside Claude Code it runs as a PreToolUse hook on `git commit -m …`, nothing to install. It sees the index, `-a`,
-  and the paths of a `git add` earlier in the same command.
+  and the paths of a `git add` earlier in the same command; or, when the commit names paths after `--`, the changed
+  files under these paths.
 - To also cover commits made by hand, install the git `commit-msg` hook as a shim calling the plugin script (the
   shim picks the newest installed version, so it follows plugin updates):
 
@@ -158,6 +160,7 @@ tech(ID):  technical requirement implemented
 perf(ID):  performance requirement implemented
 ui(ID):    UI requirement implemented
 conf(ID):  configuration value set
+plat(ID):  platform requirement implemented
 arch(ID):  architecture document updated (ID = triggering requirement)
 plan:      workflow file changed (no ID — no TDD cycle)
 
@@ -175,7 +178,26 @@ Requirements: ID-001, ID-002
 | Performance | PERF-... | perf(ID): | required |
 | UI | UI-... | ui(ID): | required |
 | Configuration | CONF-... | conf(ID): | required |
+| Platform | PLAT-... | plat(ID): | required |
 | Plan | *(no file)* | plan: | none |
+
+### Adding a category
+
+A project may add its own categories (for example `MECH` for mechanical parts) next to the standard ones, in one `plan:` commit:
+
+1. Add the category to `id_format.categories` in `.rbd/config.yml`.
+2. Create its requirement file, for example `requirements/mechanical.md`.
+3. List that file in `.rbd/plan-files.yml`, with `req` among its `accepted_prefixes`, next to `plan`:
+
+```yaml
+plan_files:
+  - requirements/mechanical.md
+
+accepted_prefixes:
+  requirements/mechanical.md: [req, plan]
+```
+
+Implementation commits of an added category use `feat(<ID>):`, and corrections may use `fix(<ID>):`. No new commit prefix is created.
 
 ## Workflow Summary
 

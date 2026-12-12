@@ -118,9 +118,9 @@
 
 **Status:** validated
 
-**Dependencies:** [FUNC-INIT-004](functional.md#func-init-004)
+**Dependencies:** [FUNC-INIT-004](functional.md#func-init-004), [CONF-CATEGORY-001](configuration.md#conf-category-001)
 
-**Description:** The `requirement-analyst` agent engages in dialogue with the user to elicit a new requirement: title, category (FUNC/TECH/PERF/UI/CONF/PLAT), target component, and full description. It also handles update and deletion of existing requirements.
+**Description:** The `requirement-analyst` agent engages in dialogue with the user to elicit a new requirement: title, category (one of `id_format.categories` in `.rbd/config.yml`), target component, and full description. It also handles update and deletion of existing requirements.
 
 ### FUNC-REQ-002
 
@@ -628,9 +628,9 @@
 
 **Status:** validated
 
-**Dependencies:** [FUNC-REVIEW-001](functional.md#func-review-001)
+**Dependencies:** [FUNC-REVIEW-001](functional.md#func-review-001), [CONF-CATEGORY-001](configuration.md#conf-category-001)
 
-**Description:** `rbd-review` verifies that all commits in the MR use a prefix the pre-push hook accepts: those of [TECH-FMT-001](technical.md#tech-fmt-001) and the project's extra prefixes ([CONF-PREFIX-001](configuration.md#conf-prefix-001)). An implementation commit's prefix must match the category of at least one ID it cites (`FUNC` → `feat`, `TECH` → `tech`, `PERF` → `perf`, `UI` → `ui`, `CONF` → `conf`, `PLAT` → `plat`). Any other commit generates an R3 finding.
+**Description:** `rbd-review` verifies that all commits in the MR use a prefix the pre-push hook accepts: those of [TECH-FMT-001](technical.md#tech-fmt-001) and the project's extra prefixes ([CONF-PREFIX-001](configuration.md#conf-prefix-001)). An implementation commit's prefix must match the category of at least one ID it cites (`FUNC` → `feat`, `TECH` → `tech`, `PERF` → `perf`, `UI` → `ui`, `CONF` → `conf`, `PLAT` → `plat`, any category the project added → `feat`). Any other commit generates an R3 finding.
 
 ### FUNC-REVIEW-006
 
@@ -812,9 +812,9 @@
 
 **Status:** validated
 
-**Dependencies:** [CONF-IDLVL-001](configuration.md#conf-idlvl-001)
+**Dependencies:** [CONF-IDLVL-001](configuration.md#conf-idlvl-001), [CONF-CATEGORY-001](configuration.md#conf-category-001)
 
-**Description:** The `rbd-metrics` skill reads all requirement files and counts, per main category (FUNC, TECH, PERF, UI, CONF, PLAT) and per subcategory, the total number of validated requirements and how many have at least one `test(ID):` commit. Output is an ASCII structured list printed to stdout:
+**Description:** The `rbd-metrics` skill reads all requirement files and counts, per main category listed in `id_format.categories` of `.rbd/config.yml` (FUNC, TECH, PERF, UI, CONF and PLAT without that key) and per subcategory, the total number of validated requirements and how many have at least one `test(ID):` commit. Output is an ASCII structured list printed to stdout:
 
 ```text
 FUNC  (12 validated)
