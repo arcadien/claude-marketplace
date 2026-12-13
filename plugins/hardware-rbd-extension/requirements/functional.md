@@ -14,7 +14,7 @@
 **Title:** Preflight before any hardware change  
 **Status:** validated  
 **Dependencies:** [FUNC-CHG-001](functional.md#func-chg-001)  
-**Description:** Before changing anything, hw-change checks the git state (stops on unrelated dirty work), reads the git hooks and notes the exact commit prefixes they accept, locates the hardware sources and generators, lists the tools present (`openscad`, `kicad-cli`, poppler, Ghostscript, Firefox) and names the outputs a missing tool leaves un-regenerated. Flashing firmware or power-cycling a device needs the user's confirmation.
+**Description:** Before changing anything, hw-change checks the git state (on unrelated dirty work, stops and offers to work in a separate git worktree), reads the git hooks and notes the exact commit prefixes they accept, locates the hardware sources and generators, lists the tools present (`openscad`, `kicad-cli`, poppler, Ghostscript, Firefox) and names the outputs a missing tool leaves un-regenerated. Flashing firmware or power-cycling a device needs the user's confirmation.
 
 ### FUNC-CHG-003
 
@@ -37,6 +37,46 @@
 **Dependencies:** [FUNC-CHG-004](functional.md#func-chg-004), [FUNC-REV-002](functional.md#func-rev-002)  
 **Description:** After the outputs and docs, hw-change dispatches a fresh `doc-reviewer` with the change manifest; errors and warnings go back to the subagent owning the file, then a new reviewer runs. After 3 rounds with findings left, it shows the remaining table and asks the user. It then commits one commit per area (sources, generated, docs, BOM) with the accepted prefixes, never with `--no-verify`, and pushes only if the project says so or the user agrees.
 
+### FUNC-PRT-001
+
+**Title:** 3D printing rules reference
+
+**Status:** validated
+
+**Dependencies:** [FUNC-CHG-001](functional.md#func-chg-001)
+
+**Description:** The plugin ships `printing.md`, next to `kicad.md`, read by hw-change whenever a printed part changes. It gives rules, with default limits, for: print orientation (rotate, never mirror, and compare the part with the assembly), bed size and overhangs, minimum feature size on each axis, walls, text on the bed face and on vertical faces, clearances, and splitting parts so that boards are soldered before they go in. A limit not backed by enough prints is marked `to calibrate`. The limits of the project win over these defaults.
+
+### FUNC-PRT-002
+
+**Title:** Printability check before committing a printed part
+
+**Status:** validated
+
+**Dependencies:** [FUNC-PRT-001](functional.md#func-prt-001), [FUNC-CHG-005](functional.md#func-chg-005)
+
+**Description:** When a change touches a printed part, the subagent editing the sources checks it against `printing.md` and reports each rule as met, not met or not checked. Limits the model can compute become assertions in the model. Before any commit of the part, hw-change asks the user to slice it and look at the first layer, supports, bridges and dropped thin features, and waits for the answer. Neither the subagent nor `doc-reviewer` declares a part printable, or free of supports, from the model source alone.
+
+### FUNC-PRT-003
+
+**Title:** Slicer projects are the user's sources
+
+**Status:** validated
+
+**Dependencies:** [FUNC-CHG-004](functional.md#func-chg-004)
+
+**Description:** hw-change treats a slicer project file as arranged by the user: plates, positions and settings are never regenerated or rearranged. Only the meshes inside it are refreshed, with the project's own tool when there is one; otherwise hw-change tells the user which parts to reload. Before rewriting the file, it asks the user to close it in the slicer, and afterwards to reopen it, since an open session would save the old meshes over the new ones.
+
+### FUNC-PRT-004
+
+**Title:** Print and bench feedback recorded after a change
+
+**Status:** validated
+
+**Dependencies:** [FUNC-CHG-001](functional.md#func-chg-001), [FUNC-RBD-001](functional.md#func-rbd-001)
+
+**Description:** When the user reports the result of a print or a bench test, hw-change records measured values in the project's measurements document, with the date, the filament and the print settings, and what was observed in its feedback log (default `docs/feedback.md`), with the change it led to. Requirements and models keep only the current rule or value. If the result contradicts a requirement, the requirement is amended through the rbd workflow before the model changes.
+
 ### FUNC-REV-001
 
 **Title:** Read-only hardware documentation review skill (hw-review)  
@@ -57,6 +97,16 @@
 **Status:** validated  
 **Dependencies:** [FUNC-REV-001](functional.md#func-rev-001)  
 **Description:** After a review the skill walks each finding with the user: fix (later, through the change workflow), accepted (added to the project checklist's accepted exceptions with what, where, why and date), or false positive (the check is sharpened in the project checklist). It offers to create the project checklist (default `hardware/review-checklist.md`) from a template when none exists.
+
+### FUNC-REV-004
+
+**Title:** Bench sheets cite existing build steps
+
+**Status:** validated
+
+**Dependencies:** [FUNC-REV-002](functional.md#func-rev-002)
+
+**Description:** The generic review checklist checks that every build step number cited in a bench sheet or in the bring-up order exists in the assembly or wiring guide and still names the step meant.
 
 ### FUNC-SCR-001
 

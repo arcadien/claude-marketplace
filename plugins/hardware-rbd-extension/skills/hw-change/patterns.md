@@ -68,3 +68,5 @@ to its bench test (the test itself lives in `tests/bench/`, in the order of `bri
 - Values not yet measured are marked `MEASURE` in `measurements.md`; a branch relying on one is not merged until it
   is measured.
 - Renders show connector detail on every connector and in open / exploded views.
+- Windows with `core.autocrlf=true`: a check that hashes generated files can fail in a fresh worktree while `git diff`
+  is empty (CRLF checkout, LF generator). `eol=lf` on these files in `.gitattributes` should avoid it (not tested).
