@@ -33,6 +33,8 @@ Each check: what to compare, and where the truth lives.
 ### Builder usability (a beginner follows it)
 - Each build step states its first action, the tools and parts it needs, and ends with its test (or a link to it).
 - Steps follow the bring-up order; no step uses a wire or board not built yet.
+- Every build step number cited in a bench sheet or in the bring-up order exists in the assembly or wiring guide and
+  still names the step meant: renumbering the guide breaks them silently.
 - One test chronology: one document owns the test order, procedures are written once and linked.
 - Every abbreviation and part code (P1, J1, W12…) is defined at first use or in a legend.
 - Every link and cross-reference resolves (file exists, anchor exists).

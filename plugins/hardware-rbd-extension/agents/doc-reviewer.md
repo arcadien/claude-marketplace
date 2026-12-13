@@ -26,7 +26,8 @@ import a generator's data without running its writers, `kicad-cli sch export net
 3. For each defect, find where it must be fixed: the generator or markdown source, not the generated HTML / PDF.
    When a generated doc disagrees with its generator, it is stale: say "regenerate", not "edit".
 4. If a tool is missing (`pdftotext`, `pdftoppm`, `kicad-cli`), say which checks you could not run. Never report a
-   check as passed when it did not run.
+   check as passed when it did not run. Never declare a part printable, or free of supports, from its model source:
+   only the slicer shows it.
 
 ## Severity
 
