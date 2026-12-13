@@ -43,6 +43,7 @@ test_printability_check() {
   check_cases <<'CASES'
 FUNC-PRT-002|skills/hw-change/SKILL.md|met, not met or not checked
 FUNC-PRT-002|skills/hw-change/SKILL.md|[Bb]efore committing a printed part.*slice.*first layer, supports, bridges.*[Ww]ait for
+FUNC-PRT-002|skills/hw-change/SKILL.md|[Aa]sk again if the part changes after this check
 FUNC-PRT-002|skills/hw-change/printing.md|assert
 FUNC-PRT-002|skills/hw-change/printing.md|[Nn]ever (declare¦call) a part printable
 FUNC-PRT-002|agents/doc-reviewer.md|[Nn]ever declare a part printable
