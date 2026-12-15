@@ -141,7 +141,9 @@ Run before any `git push`. The pre-push hook runs steps 1 and 2 mechanically on 
 
 ### Full check sequence
 
-1. Read the latest report in `audits/`. If any finding has status `open` → block the push. Tell the user which findings must be resolved first.
+1. Read the newest report of each kind in `audits/` (`YYYY-MM-DD-[<kind>-]audit[-N].md`: `/rbd-audit` reports, code-quality
+   audits…). If any of them has a finding with status `open` and is not listed in `audits/exclusions.yml` → block the
+   push. Tell the user which report and findings must be resolved first.
 2. **Commit alignment check (mechanical):** List all commits on the current branch not present on the base branch. Verify:
    - Every `req/test/feat/tech/perf/ui/conf/plat/arch` commit follows the `prefix(ID):` format.
    - Every referenced ID exists in `requirements/*.md` with status `validated` (or `deprecated`); `req` commits are not looked up.

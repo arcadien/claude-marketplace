@@ -91,18 +91,21 @@ while IFS= read -r PROJECT; do
 [ -z "$PROJECT" ] && continue
 AUDITS_DIR="$REPO_ROOT/$PROJECT/audits"
 if [ -d "$AUDITS_DIR" ]; then
-  # audits are named YYYY-MM-DD-audit.md, then -audit-2.md, -audit-3.md... the same day: sort -audit.md as -audit-1.md
+  # audits are named YYYY-MM-DD-[<kind>-]audit.md, then -audit-2.md, -audit-3.md... the same day: sort -audit.md
+  # as -audit-1.md, by kind (the name between the date and "audit"), and keep the newest of each kind
   # review reports (*-review-*.md) are not audit reports (FUNC-PUSH-001)
-  LATEST=$(ls "$AUDITS_DIR"/*-audit*.md 2>/dev/null \
-    | awk '{ key = $0; sub(/-audit\.md$/, "-audit-1.md", key); print key "\t" $0 }' \
-    | sort -V | tail -1 | cut -f2)
-  if [ -n "$LATEST" ] && grep -qiE "status.{0,5}open" "$LATEST" 2>/dev/null; then
+  NEWEST=$(ls "$AUDITS_DIR"/*-audit*.md 2>/dev/null \
+    | awk '{ n = $0; sub(/.*\//, "", n); kind = substr(n, 12); sub(/audit(-[0-9]+)?\.md$/, "", kind)
+             key = $0; sub(/-audit\.md$/, "-audit-1.md", key); print kind "\t" key "\t" $0 }' \
+    | sort -V | awk -F'\t' '{ last[$1] = $3 } END { for (k in last) print last[k] }')
+  while IFS= read -r REPORT; do
+    [ -n "$REPORT" ] && grep -qiE "status.{0,5}open" "$REPORT" 2>/dev/null || continue
     EXCLUSIONS="$AUDITS_DIR/exclusions.yml"
-    BASENAME=$(basename "$LATEST")
+    BASENAME=$(basename "$REPORT")
     if [ ! -f "$EXCLUSIONS" ] || ! grep -q "$BASENAME" "$EXCLUSIONS" 2>/dev/null; then
       block "RBD: open findings in $PROJECT/audits/$BASENAME — run /rbd-audit first"
     fi
-  fi
+  done <<< "$NEWEST"
 fi
 done <<< "$CHANGED_PROJECTS"
 
