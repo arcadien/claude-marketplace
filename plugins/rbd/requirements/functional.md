@@ -400,13 +400,13 @@
 
 ### FUNC-AUDIT-001
 
-**Title:** Block audit if open findings exist
+**Title:** Block audit if its own latest report has open findings
 
 **Status:** validated
 
 **Dependencies:** [FUNC-AUDIT-014](functional.md#func-audit-014)
 
-**Description:** At the start of an audit (`/rbd-audit`), the system checks whether the latest audit report (ordered as in [FUNC-PUSH-001](functional.md#func-push-001)) contains findings with status `open`. If so, it blocks and informs the user that existing findings must be resolved or excluded before launching a new audit.
+**Description:** At the start of an audit (`/rbd-audit`), the system checks whether its own latest report, the newest `YYYY-MM-DD-audit[-N].md` ordered as in [FUNC-PUSH-001](functional.md#func-push-001), contains findings with status `open`; reports of another kind, such as code-quality audits, are not considered. If so, it blocks and informs the user that existing findings must be resolved or excluded before launching a new audit.
 
 ### FUNC-AUDIT-002
 
