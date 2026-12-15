@@ -111,6 +111,12 @@ range, newest last, ending with links to the requirements it supports. Commit th
 requirement may link to the journal but never copies a date or narrative from it. Status lines (`Deprecated`,
 `**Superseded by:**`) are not history.
 
+A requirement born from a finding of a code-quality audit report (`audits/YYYY-MM-DD-code-quality-audit[-N].md`, format
+in `references/formats.md`) is linked from that finding's `**Status:**` line in the `req(<ID>):` commit, and gets
+no `docs/feedback.md` entry: the report is an explicit analysis, not field feedback, and the finding already holds
+the evidence. Implementation commits of the requirement may name the finding with a body trailer
+`Finding: audits/<report>.md#<n>`; no hook checks it.
+
 Resolve all findings with the user before proceeding.
 
 ### Step 4 — Validate
