@@ -1,6 +1,6 @@
 # Architecture — RBD Plugin
 
-Last updated: 2026-12-15 — triggering requirement: [FUNC-AUDIT-022](../requirements/functional.md#func-audit-022)
+Last updated: 2026-12-15 — triggering requirement: [FUNC-REQ-011](../requirements/functional.md#func-req-011)
 
 ---
 
@@ -87,7 +87,7 @@ Last updated: 2026-12-15 — triggering requirement: [FUNC-AUDIT-022](../require
 |---|---|---|
 | `rbd` | Skill / Orchestrator | Phase detection from config and git state; assembles context; routes agent return signals including `ARCH MISMATCH` (re-dispatches `requirement-analyst` to fix architecture or revise requirement); `/rbd release <tag>` gate on bench sheets; no domain logic ([TECH-AGENT-001](../requirements/technical.md#tech-agent-001)) |
 | `init-agent` | Agent | Negotiates ID format, language/framework, linter; generates all initial project files; performs initial commit |
-| `requirement-analyst` | Agent | Requirement elicitation via dialogue, offering the categories of `.rbd/config.yml`; challenge (size, overlap, consistency, specification not plan); architecture coherence check; DI constraint identification; updates `docs/architecture.md` |
+| `requirement-analyst` | Agent | Requirement elicitation via dialogue, offering the categories of `.rbd/config.yml`; challenge (size, overlap, consistency, specification not plan); architecture coherence check; DI constraint identification; links a requirement born from a code-quality finding from that finding; updates `docs/architecture.md` |
 | `test-builder` | Agent | Generates integration tests in GWT structure, or a tagged bench sheet and its `bring-up.md` entry for a manual hardware check; emits `NO NATIVE TEST` for build or inspection verification; enforces requirement ID tags; runs linter before commit; emits `TOO_LARGE` signal; never touches production code |
 | `code-builder` | Agent | Reads test contracts; proposes design alternatives; verifies architectural boundary before writing any file (emits `ARCH MISMATCH` if a planned file cannot be mapped to a declared component); implements production code; runs full test suite and linter before commit; emits `SCOPE TOO WIDE` signal; never touches test files |
 | `rbd-audit` | Skill | Dispatches `audit-coherence` and `audit-traceability` in parallel; merges and deduplicates findings; generates timestamped report; resolves findings with user |
@@ -153,6 +153,7 @@ If a future requirement introduces a component that depends on an external servi
 | [FUNC-REQ-008](../requirements/functional.md#func-req-008) | Verification field: build or inspection | `requirement-analyst`, `audit-traceability` |
 | [FUNC-REQ-009](../requirements/functional.md#func-req-009) | A requirement is a specification, not a plan | `requirement-analyst`, `audit-coherence` |
 | [FUNC-REQ-010](../requirements/functional.md#func-req-010) | Requirements carry no history; dated evidence goes in a feedback journal | `requirement-analyst` |
+| [FUNC-REQ-011](../requirements/functional.md#func-req-011) | Requirement born from a code-quality finding is linked from it | `requirement-analyst` |
 | [FUNC-ARCH-001](../requirements/functional.md#func-arch-001) | Component assignment for each requirement | `requirement-analyst` |
 | [FUNC-ARCH-002](../requirements/functional.md#func-arch-002) | DI constraint identification → TECH requirement | `requirement-analyst` |
 | [FUNC-ARCH-003](../requirements/functional.md#func-arch-003) | docs/architecture.md update with arch(ID) commit | `requirement-analyst` |
