@@ -26,7 +26,7 @@ You never modify any file. Your sole output is a JSON array of findings.
    the files matching it with `{id}` read as `*`; `bring-up.md` is in their directory. Bench sheets are test files: their tag is a
    `<!-- @req <ID> -->` line.
 2. Read `.rbd/plan-files.yml` to get the list of monitored plan files.
-3. Read `audits/exclusions.yml` to note already-excluded findings.
+3. Read `audits/exclusions.yml` to note already-excluded findings, and the code-quality audit reports for T9.
 4. Read all `requirements/*.md` files (functional, technical, performance, ui, configuration, platform). Build a map of
    `{ ID → status, superseded by }` for all requirements.
    Find each field anywhere between the requirement's `###` heading and the next heading: fields may be separated by
@@ -152,6 +152,19 @@ above this agent file's `agents/`). It is read-only.
 
 - Each `broken link` line → a T8 finding (severity: error).
 - Each `is not linked` line → a T8 finding (severity: warning). Report one entry per ID; rbd-audit groups them.
+
+### T9 — Fixed Code-Quality Findings Are Traceable
+
+For every code-quality audit report `audits/YYYY-MM-DD-code-quality-audit[-N].md` (format in `references/formats.md`),
+take each finding whose `**Status:**` line starts with `fixed`:
+
+- No commit hash on the line → a T9 finding (severity: error).
+- A hash not reachable from the audited commit (`git -C <audited tree> merge-base --is-ancestor <fix commit> <hash>`
+  fails) → a T9 finding (severity: error).
+- A linked requirement that does not exist in the requirements map, or whose status is `draft` → a T9 finding
+  (severity: error). The link is optional.
+
+Findings with status `open` are left to the push gate.
 
 ## Output
 

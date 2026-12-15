@@ -38,6 +38,7 @@ test_audit_reports() {
   # @req: FUNC-AUDIT-019
   # @req: FUNC-AUDIT-020
   # @req: FUNC-PUSH-005
+  # @req: FUNC-PUSH-001
   # Given the audit and review instruction files
   # When they are searched for each behaviour of the audit reports
   # Then every behaviour is stated
@@ -45,9 +46,13 @@ test_audit_reports() {
 FUNC-AUDIT-014|skills/rbd-audit/SKILL.md|git rev-parse HEAD
 FUNC-AUDIT-014|skills/rbd-audit/SKILL.md|Audited commit: <full hash>
 FUNC-AUDIT-014|skills/rbd-audit/SKILL.md|YYYY-MM-DD-audit-2\.md
+FUNC-AUDIT-014|skills/rbd-audit/SKILL.md|free suffix.*(own|-audit\[-N\])
 FUNC-AUDIT-001|skills/rbd-audit/SKILL.md|-audit-10\.md. comes after .-audit-2\.md
+FUNC-AUDIT-001|skills/rbd-audit/SKILL.md|YYYY-MM-DD-audit\[-N\]\.md
+FUNC-AUDIT-001|skills/rbd-audit/SKILL.md|code-quality
+FUNC-PUSH-001|skills/rbd/SKILL.md|newest report of each kind
 FUNC-REVIEW-007|skills/rbd-review/SKILL.md|Reviewed commit: <full hash>
-FUNC-AUDIT-017|skills/rbd-audit/SKILL.md|By default, .?/rbd-audit.? audits what changed since the latest report
+FUNC-AUDIT-017|skills/rbd-audit/SKILL.md|By default, .?/rbd-audit.? audits what changed since its own latest report
 FUNC-AUDIT-017|skills/rbd-audit/SKILL.md|/rbd-audit --full
 FUNC-AUDIT-017|skills/rbd-audit/SKILL.md|Mode: since <hash>
 FUNC-AUDIT-017|skills/rbd-audit/SKILL.md|git merge-base --is-ancestor <hash> <audited>
@@ -66,6 +71,7 @@ FUNC-AUDIT-019|skills/rbd-audit/references/checklist.md|"info"
 FUNC-AUDIT-020|skills/rbd-audit/SKILL.md|/rbd-audit status <n>
 FUNC-AUDIT-020|skills/rbd-audit/SKILL.md|--ref <EXCLUSION-ID>
 FUNC-AUDIT-020|skills/rbd-audit/SKILL.md|table and the details agree
+FUNC-AUDIT-020|skills/rbd-audit/SKILL.md|status <n>.* its own latest report
 FUNC-PUSH-005|skills/rbd/SKILL.md|baseRefName
 FUNC-PUSH-005|skills/rbd-review/SKILL.md|baseRefName
 FUNC-PUSH-005|skills/rbd-review/SKILL.md|git merge-base --is-ancestor
@@ -84,6 +90,7 @@ test_audit_checks() {
   # @req: FUNC-AUDIT-021
   # @req: CONF-RULES-001
   # @req: FUNC-PUSH-002
+  # @req: FUNC-AUDIT-022
   # Given the traceability agent and the audit checklist
   # When they are searched for each rule of the traceability checks
   # Then every rule is stated
@@ -97,6 +104,13 @@ FUNC-AUDIT-011|skills/rbd/references/formats.md|accepted_prefixes:
 FUNC-AUDIT-007|agents/audit-coherence.md|restates the requirement differently
 FUNC-AUDIT-021|agents/audit-traceability.md|### T8
 FUNC-AUDIT-021|agents/audit-traceability.md|rbd_links\.py --check
+FUNC-AUDIT-022|agents/audit-traceability.md|### T9
+FUNC-AUDIT-022|agents/audit-traceability.md|YYYY-MM-DD-code-quality-audit\[-N\]\.md
+FUNC-AUDIT-022|agents/audit-traceability.md|reachable from the audited commit
+FUNC-AUDIT-022|skills/rbd-audit/references/checklist.md|T9
+FUNC-AUDIT-022|agents/audit-traceability.md|Findings with status .open. are left to the push gate
+FUNC-AUDIT-022|agents/audit-traceability.md|whose status is .draft. → a T9 finding
+FUNC-AUDIT-022|skills/rbd/references/formats.md|YYYY-MM-DD-code-quality-audit\[-N\]\.md
 CONF-RULES-001|agents/audit-coherence.md|non_technical_without_code
 CONF-RULES-001|skills/rbd/references/formats.md|non_technical_without_code
 FUNC-LINKS-001|skills/rbd-links/SKILL.md|rbd_links\.py
@@ -117,6 +131,7 @@ test_requirement_lifecycle() {
   # @req: FUNC-TEST-006
   # @req: FUNC-REQ-007
   # @req: FUNC-AUDIT-004
+  # @req: FUNC-REQ-011
   # Given the workflow agents and the format reference
   # When they are searched for each rule of the requirement lifecycle
   # Then every rule is stated
@@ -141,6 +156,10 @@ FUNC-REQ-010|agents/requirement-analyst.md|timeless
 FUNC-REQ-010|agents/requirement-analyst.md|docs/feedback\.md
 FUNC-REQ-010|agents/requirement-analyst.md|never copies a date
 FUNC-REQ-010|agents/requirement-analyst.md|are not history
+FUNC-REQ-011|agents/requirement-analyst.md|code-quality-audit\[-N\]\.md
+FUNC-REQ-011|agents/requirement-analyst.md|finding.s .?\*\*Status:\*\*.? line
+FUNC-REQ-011|agents/requirement-analyst.md|no .?docs/feedback\.md.? entry
+FUNC-REQ-011|agents/requirement-analyst.md|Finding: audits/<report>\.md#<n>
 FUNC-REQ-010|skills/rbd/references/formats.md|## docs/feedback\.md
 FUNC-REQ-010|skills/rbd/references/formats.md|newest last
 FUNC-REQ-008|skills/rbd/references/formats.md|\*\*Verification:\*\* build
@@ -339,6 +358,7 @@ FUNC-AUDIT-016|agents/audit-traceability.md|.derives_from:. line in its requirem
 FUNC-AUDIT-016|agents/audit-traceability.md|!frontmatter
 TECH-AUDIT-001|agents/audit-traceability.md|You never modify any file
 TECH-AUDIT-001|agents/audit-coherence.md|You never modify any file
+TECH-AUDIT-001|agents/audit-traceability.md|audit reports
 FUNC-REVIEW-001|skills/rbd-review/SKILL.md|MR number or URL
 FUNC-REVIEW-003|skills/rbd-review/SKILL.md|.validated. or .deprecated.
 FUNC-REVIEW-003|skills/rbd-review/SKILL.md|draft_ok_prefixes

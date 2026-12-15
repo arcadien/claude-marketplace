@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Integration tests for FUNC-PUSH-001, FUNC-PUSH-002, TECH-HOOK-001, TECH-HOOK-002, CONF-PREFIX-001, CONF-DRAFT-001
 # Requirements:
-#   FUNC-PUSH-001  — open findings in the latest audit (by file name) block the push
+#   FUNC-PUSH-001  — open findings in the newest audit report of each kind (by file name) block the push
 #   FUNC-PUSH-002  — only commits not yet on the remote tracking branch are checked
 #                    (a blocked command that commits first is told to push in its own call)
 #                    (base branch when there is no upstream)
@@ -241,6 +241,35 @@ test_latest_audit_chosen_by_name() {
 CASES
 }
 
+test_newest_audit_of_each_kind_checked() {
+  echo "test_newest_audit_of_each_kind_checked"
+  # @req: FUNC-PUSH-001
+  # Given audits/ holding /rbd-audit and code-quality reports, written in this order
+  # When the hook sees a push after each report is added
+  # Then the newest report of each kind counts, and a blocking message names the open report
+  local r; r=$(new_repo kinds)
+  mkdir -p "$r/audits"
+  git -C "$r" switch -q -c work
+  commit "$r" "docs: change"
+  local name status rc label
+  while IFS='|' read -r name status rc label; do
+    printf '| F | x | **Status:** %s |\n' "$status" > "$r/audits/$name"
+    assert_rc "$label" "$rc" "$(run_hook "$r" "$PUSH_CMD")"
+    [ "$rc" = 2 ] && assert_contains "$label: message names it" "$name" "$(hook_stderr "$r" "$PUSH_CMD")"
+  done <<'CASES'
+2026-12-12-audit.md|fixed|0|clean rbd report allows
+2026-12-12-code-quality-audit.md|open: reason|2|open code-quality report blocks beside a clean rbd report
+2026-12-13-code-quality-audit.md|fixed|0|newer clean code-quality report supersedes the older open one
+2026-12-13-audit.md|open|2|open rbd report blocks though a clean code-quality report sorts after it
+2026-12-13-audit-2.md|fixed|0|same-day -audit-2 supersedes the open rbd report
+2026-12-13-code-quality-audit-2.md|open|2|same-day -code-quality-audit-2 comes after -code-quality-audit
+CASES
+  # Given the open code-quality report is listed in audits/exclusions.yml
+  printf 'exclusions:\n  - id: X-001\n    finding: "2026-12-13-code-quality-audit-2.md"\n' > "$r/audits/exclusions.yml"
+  # Then the push is allowed
+  assert_rc "excluded open code-quality report allows" 0 "$(run_hook "$r" "$PUSH_CMD")"
+}
+
 test_merge_commits_not_checked() {
   echo "test_merge_commits_not_checked"
   # @req: FUNC-PUSH-002
@@ -456,6 +485,7 @@ test_pushed_commits_not_rechecked
 test_branch_without_upstream_checked_against_base
 test_merge_commits_not_checked
 test_latest_audit_chosen_by_name
+test_newest_audit_of_each_kind_checked
 test_requirement_ids_checked
 test_draft_ok_prefixes
 test_push_detected_after_other_commands

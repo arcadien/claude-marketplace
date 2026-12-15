@@ -167,6 +167,22 @@ Note: T6a and T6b are enforced as hard gates by the test-builder agent at commit
 }
 ```
 
+### Check T9: Fixed Code-Quality Findings Are Traceable
+
+In each `audits/YYYY-MM-DD-code-quality-audit[-N].md`, the `**Status:**` line of a `fixed` finding lists at least one
+commit hash, each reachable from the audited commit; every requirement it links exists and is not `draft`.
+Otherwise → flag as error. `open` findings are left to the push gate.
+
+```json
+{
+  "type": "traceability",
+  "check": "T9-code-quality-findings",
+  "file": "audits/2026-12-14-code-quality-audit.md",
+  "issue": "Finding 1 is fixed but lists no commit hash.",
+  "severity": "error"
+}
+```
+
 ---
 
 ## Agent 2 — Coherence

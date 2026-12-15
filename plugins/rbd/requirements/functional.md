@@ -212,6 +212,16 @@
 
 **Description:** When writing or challenging a requirement, the `requirement-analyst` keeps its text timeless: no dates, no field or bench narrative ("on `<date>` the unit sent…"), no former values. The observations behind a requirement go in the project's feedback journal, `docs/feedback.md`: one entry per observation, headed by its date or date range, newest last, ending with links to the requirements it supports. A requirement may link to the journal but never copies a date or narrative from it. Status lines (`Deprecated`, `**Superseded by:**`) are not history.
 
+### FUNC-REQ-011
+
+**Title:** A requirement born from a code-quality finding is linked from that finding
+
+**Status:** validated
+
+**Dependencies:** [FUNC-REQ-010](functional.md#func-req-010)
+
+**Description:** When a requirement comes from a finding of a code-quality audit report (`audits/YYYY-MM-DD-code-quality-audit[-N].md`), `requirement-analyst` links the requirement from that finding's `**Status:**` line in the `req(<ID>):` commit, and writes no `docs/feedback.md` entry for it: the report is an explicit analysis, not field feedback, and the finding already holds the evidence. Implementation commits of the requirement may name the finding with a body trailer `Finding: audits/<report>.md#<n>`; no hook checks it.
+
 ---
 
 ## Architecture (ARCH)
@@ -400,13 +410,13 @@
 
 ### FUNC-AUDIT-001
 
-**Title:** Block audit if open findings exist
+**Title:** Block audit if its own latest report has open findings
 
 **Status:** validated
 
 **Dependencies:** [FUNC-AUDIT-014](functional.md#func-audit-014)
 
-**Description:** At the start of an audit (`/rbd-audit`), the system checks whether the latest audit report (ordered as in [FUNC-PUSH-001](functional.md#func-push-001)) contains findings with status `open`. If so, it blocks and informs the user that existing findings must be resolved or excluded before launching a new audit.
+**Description:** At the start of an audit (`/rbd-audit`), the system checks whether its own latest report, the newest `YYYY-MM-DD-audit[-N].md` ordered as in [FUNC-PUSH-001](functional.md#func-push-001), contains findings with status `open`; reports of another kind, such as code-quality audits, are not considered. If so, it blocks and informs the user that existing findings must be resolved or excluded before launching a new audit.
 
 ### FUNC-AUDIT-002
 
@@ -536,7 +546,7 @@
 
 **Dependencies:** [FUNC-AUDIT-003](functional.md#func-audit-003), [FUNC-AUDIT-013](functional.md#func-audit-013)
 
-**Description:** After merging and deduplicating findings from both agents, `rbd-audit` generates a report `audits/YYYY-MM-DD-audit.md` (a second report on the same day is `YYYY-MM-DD-audit-2.md`, then `-audit-3.md`, and so on) containing a summary table and the detail of each finding with its status (open/excluded). Before dispatching its agents, `rbd-audit` records `git rev-parse HEAD`: the first line under the report title is `Audited commit: <full hash>`, followed by the branch and, when one exists, the PR/MR, so `git diff <hash>..HEAD` shows what changed since.
+**Description:** After merging and deduplicating findings from both agents, `rbd-audit` generates a report `audits/YYYY-MM-DD-audit.md` (a second `/rbd-audit` report on the same day is `YYYY-MM-DD-audit-2.md`, then `-audit-3.md`, and so on) containing a summary table and the detail of each finding with its status (open/excluded). Before dispatching its agents, `rbd-audit` records `git rev-parse HEAD`: the first line under the report title is `Audited commit: <full hash>`, followed by the branch and, when one exists, the PR/MR, so `git diff <hash>..HEAD` shows what changed since.
 
 ### FUNC-AUDIT-015
 
@@ -556,7 +566,7 @@
 
 **Dependencies:** [FUNC-AUDIT-014](functional.md#func-audit-014)
 
-**Description:** By default, `/rbd-audit` audits what changed since the latest report: it reads the `Audited commit:` hash of the latest report and gives both agents `git log <hash>..<audited>` and `git diff <hash>..<audited> -- requirements docs <code and test directories>`. The agents focus their checks on what changed; `audits/exclusions.yml` still applies to the whole history. `/rbd-audit --full` audits the whole repository instead. When there is no previous report, or the latest one has no `Audited commit:` line, the skill runs a full audit. When the recorded hash is no longer an ancestor of the audited commit (history rewritten since, `git merge-base --is-ancestor` fails), the range starts at the merge base of the audited commit with the default branch instead. The report header states the mode: `Mode: since <hash>`, `Mode: since <merge base> (merge base: <hash> was rewritten)` or `Mode: full`.
+**Description:** By default, `/rbd-audit` audits what changed since its own latest report ([FUNC-AUDIT-001](functional.md#func-audit-001)): it reads the `Audited commit:` hash of that report and gives both agents `git log <hash>..<audited>` and `git diff <hash>..<audited> -- requirements docs <code and test directories>`. The agents focus their checks on what changed; `audits/exclusions.yml` still applies to the whole history. `/rbd-audit --full` audits the whole repository instead. When there is no previous report, or that report has no `Audited commit:` line, the skill runs a full audit. When the recorded hash is no longer an ancestor of the audited commit (history rewritten since, `git merge-base --is-ancestor` fails), the range starts at the merge base of the audited commit with the default branch instead. The report header states the mode: `Mode: since <hash>`, `Mode: since <merge base> (merge base: <hash> was rewritten)` or `Mode: full`.
 
 ### FUNC-AUDIT-018
 
@@ -586,7 +596,7 @@
 
 **Dependencies:** [FUNC-AUDIT-015](functional.md#func-audit-015)
 
-**Description:** `/rbd-audit status <n>[,<n>…] fixed|excluded [--ref <EXCLUSION-ID>]` sets the status of the listed findings of the latest report in both places: the summary table row and the `**Status:**` line of the finding. `excluded` requires `--ref`, whose ID must exist in `audits/exclusions.yml`; it is written as `**Exclusion ref:**`. After the update, the command checks that the table and the details agree for every finding and lists any mismatch. The pre-flight of [FUNC-AUDIT-001](functional.md#func-audit-001) runs the same agreement check and treats a mismatched finding as `open`.
+**Description:** `/rbd-audit status <n>[,<n>…] fixed|excluded [--ref <EXCLUSION-ID>]` sets the status of the listed findings of its own latest report ([FUNC-AUDIT-001](functional.md#func-audit-001)) in both places: the summary table row and the `**Status:**` line of the finding. `excluded` requires `--ref`, whose ID must exist in `audits/exclusions.yml`; it is written as `**Exclusion ref:**`. After the update, the command checks that the table and the details agree for every finding and lists any mismatch. The pre-flight of [FUNC-AUDIT-001](functional.md#func-audit-001) runs the same agreement check and treats a mismatched finding as `open`.
 
 ---
 
@@ -658,13 +668,13 @@
 
 ### FUNC-PUSH-001
 
-**Title:** Block push if open audit findings exist
+**Title:** Block push if the newest audit report of any kind has open findings
 
 **Status:** validated
 
 **Dependencies:** [TECH-HOOK-001](technical.md#tech-hook-001), [FUNC-AUDIT-014](functional.md#func-audit-014)
 
-**Description:** Before any `git push`, the hook checks the latest audit report: the last `audits/*-audit*.md` by file name, since reports are named `YYYY-MM-DD-audit.md` (file modification times change on checkout and say nothing). Review reports (`*-review-*.md`) are not audit reports and are ignored. Names are ordered by date, then by same-day suffix: `-audit.md` before `-audit-2.md`, and `-audit-2.md` before `-audit-10.md`. If any findings have status `open`, the push is blocked and the user is informed of the findings to resolve.
+**Description:** Before any `git push`, the hook checks the newest audit report of each kind. Audit reports are named `audits/YYYY-MM-DD-[<kind>-]audit[-N].md`, the kind being the name between the date and `audit`: none for `/rbd-audit` reports, `code-quality` for a code-quality audit. Review reports (`*-review-*.md`) are not audit reports. Within a kind, names are ordered by date, then by same-day suffix: `-audit.md` before `-audit-2.md`, and `-audit-2.md` before `-audit-10.md` (never by modification time, which checkout changes). If one of these reports has a finding with status `open` and is not listed in `audits/exclusions.yml`, the push is blocked and the message names the report.
 
 ### FUNC-PUSH-002
 
@@ -787,6 +797,16 @@
 **Dependencies:** [FUNC-LINKS-001](functional.md#func-links-001), [FUNC-AUDIT-002](functional.md#func-audit-002)
 
 **Description:** `audit-traceability` runs the check mode of `/rbd-links` on the audited tree. Every broken requirement anchor generates a T8 finding (error); every known requirement ID cited without a link generates a T8 finding (warning).
+
+### FUNC-AUDIT-022
+
+**Title:** T9 check — fixed code-quality findings are traceable
+
+**Status:** validated
+
+**Dependencies:** [FUNC-AUDIT-002](functional.md#func-audit-002)
+
+**Description:** `audit-traceability` checks every code-quality audit report (`audits/YYYY-MM-DD-code-quality-audit[-N].md`), so that a fixed finding leads to the commits that fixed it and to the requirement behind them, if any. The `**Status:**` line of a finding with status `fixed` must list at least one commit hash, each reachable from the audited commit, and every requirement it links must exist with a status other than `draft`. No hash, an unknown hash, a broken requirement link or a link to a `draft` requirement generates a T9 finding (error). Findings with status `open` are left to the push gate ([FUNC-PUSH-001](functional.md#func-push-001)).
 
 ---
 
