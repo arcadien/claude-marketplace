@@ -12,8 +12,10 @@ It produces a Markdown report. The user processes each finding together with Cla
 
 Before running a new audit:
 
-1. List all files in `audits/` and find the most recent report: highest date in the filename, then highest same-day
-   suffix (`-audit.md`, then `-audit-2.md`, `-audit-3.md`…; `-audit-10.md` comes after `-audit-2.md`).
+1. List the reports of `/rbd-audit` in `audits/`, named `YYYY-MM-DD-audit[-N].md`, and find its own latest report:
+   highest date in the filename, then highest same-day suffix (`-audit.md`, then `-audit-2.md`, `-audit-3.md`…;
+   `-audit-10.md` comes after `-audit-2.md`). Reports of another kind, such as `code-quality` audits, are not
+   considered here (the push gate checks them).
 2. Check that the summary table and the details agree on every finding's status. A mismatched finding counts as `open`.
    If the latest report contains any finding with status `open` → **block the audit**.
    - Tell the user: "The previous audit from [date] has [N] open finding(s). Resolve them before running a new audit."
@@ -23,10 +25,10 @@ Before running a new audit:
 
 ## Audit Scope
 
-By default, `/rbd-audit` audits what changed since the latest report. `/rbd-audit --full` audits the whole
+By default, `/rbd-audit` audits what changed since its own latest report. `/rbd-audit --full` audits the whole
 repository: skip steps 1–3 below and dispatch the agents without a range.
 
-1. Read the `Audited commit:` hash from the latest report. If there is no previous report or no hash, run a full
+1. Read the `Audited commit:` hash from that report. If there is no previous report or no hash, run a full
    audit instead. If `git merge-base --is-ancestor <hash> <audited>` fails, the history was rewritten since: use
    `git merge-base <audited> origin/HEAD` (else `origin/main`) as `<hash>` in step 2.
 2. Compute `git log --oneline <hash>..<audited>` and `git diff <hash>..<audited> -- requirements docs <code and test directories>`,
@@ -70,8 +72,8 @@ to the report header: "Agent `<name>` failed to return valid output."
 
 ## Write the Report
 
-Save to `audits/YYYY-MM-DD-audit.md` using today's date. If that file exists, use the next free suffix:
-`YYYY-MM-DD-audit-2.md`, then `-audit-3.md`, and so on.
+Save to `audits/YYYY-MM-DD-audit.md` using today's date. If that file exists, use the next free suffix among its own
+`YYYY-MM-DD-audit[-N].md` reports: `YYYY-MM-DD-audit-2.md`, then `-audit-3.md`, and so on.
 
 ```markdown
 # Audit Report — YYYY-MM-DD
@@ -125,7 +127,7 @@ All findings must reach `fixed` or `excluded` status before this audit is consid
 
 ## Status Command
 
-`/rbd-audit status <n>[,<n>…] fixed|excluded [--ref <EXCLUSION-ID>]` updates the latest report:
+`/rbd-audit status <n>[,<n>…] fixed|excluded [--ref <EXCLUSION-ID>]` updates its own latest report:
 
 1. For each listed finding, set the status in both places: its row in the summary table and its `**Status:**` line.
 2. For `excluded`, `--ref` is required and its ID must exist in `audits/exclusions.yml`;
