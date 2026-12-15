@@ -586,7 +586,7 @@
 
 **Dependencies:** [FUNC-AUDIT-015](functional.md#func-audit-015)
 
-**Description:** `/rbd-audit status <n>[,<n>…] fixed|excluded [--ref <EXCLUSION-ID>]` sets the status of the listed findings of the latest report in both places: the summary table row and the `**Status:**` line of the finding. `excluded` requires `--ref`, whose ID must exist in `audits/exclusions.yml`; it is written as `**Exclusion ref:**`. After the update, the command checks that the table and the details agree for every finding and lists any mismatch. The pre-flight of [FUNC-AUDIT-001](functional.md#func-audit-001) runs the same agreement check and treats a mismatched finding as `open`.
+**Description:** `/rbd-audit status <n>[,<n>…] fixed|excluded [--ref <EXCLUSION-ID>]` sets the status of the listed findings of its own latest report ([FUNC-AUDIT-001](functional.md#func-audit-001)) in both places: the summary table row and the `**Status:**` line of the finding. `excluded` requires `--ref`, whose ID must exist in `audits/exclusions.yml`; it is written as `**Exclusion ref:**`. After the update, the command checks that the table and the details agree for every finding and lists any mismatch. The pre-flight of [FUNC-AUDIT-001](functional.md#func-audit-001) runs the same agreement check and treats a mismatched finding as `open`.
 
 ---
 
