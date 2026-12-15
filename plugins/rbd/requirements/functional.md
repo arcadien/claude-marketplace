@@ -658,13 +658,13 @@
 
 ### FUNC-PUSH-001
 
-**Title:** Block push if open audit findings exist
+**Title:** Block push if the newest audit report of any kind has open findings
 
 **Status:** validated
 
 **Dependencies:** [TECH-HOOK-001](technical.md#tech-hook-001), [FUNC-AUDIT-014](functional.md#func-audit-014)
 
-**Description:** Before any `git push`, the hook checks the latest audit report: the last `audits/*-audit*.md` by file name, since reports are named `YYYY-MM-DD-audit.md` (file modification times change on checkout and say nothing). Review reports (`*-review-*.md`) are not audit reports and are ignored. Names are ordered by date, then by same-day suffix: `-audit.md` before `-audit-2.md`, and `-audit-2.md` before `-audit-10.md`. If any findings have status `open`, the push is blocked and the user is informed of the findings to resolve.
+**Description:** Before any `git push`, the hook checks the newest audit report of each kind. Audit reports are named `audits/YYYY-MM-DD-[<kind>-]audit[-N].md`, the kind being the name between the date and `audit`: none for `/rbd-audit` reports, `code-quality` for a code-quality audit. Review reports (`*-review-*.md`) are not audit reports. Within a kind, names are ordered by date, then by same-day suffix: `-audit.md` before `-audit-2.md`, and `-audit-2.md` before `-audit-10.md` (never by modification time, which checkout changes). If one of these reports has a finding with status `open` and is not listed in `audits/exclusions.yml`, the push is blocked and the message names the report.
 
 ### FUNC-PUSH-002
 
