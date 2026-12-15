@@ -141,6 +141,34 @@ exclusions:
     date: 2026-05-27
 ```
 
+## Code-quality audit report
+
+A code-quality audit is written by hand or by another tool, not by `/rbd-audit`. It is not a `docs/feedback.md` entry.
+
+- Name: `audits/YYYY-MM-DD-code-quality-audit[-N].md` (`-2`, `-3`… for a second report the same day).
+- First line under the title: `Audited commit: <full hash>`.
+- Numbered findings, each with a `**Status:**` line:
+  - `fixed, [REQ-ID](link), <commit hashes> (PR N)`: at least one commit hash; the requirement link is optional
+    (audit check T9).
+  - `open: <reason or decision>`.
+
+An open finding in the newest code-quality report blocks pushes unless the report is listed in
+`audits/exclusions.yml`.
+
+```markdown
+# Code-quality audit — 2026-12-14
+
+Audited commit: 0123456789abcdef0123456789abcdef01234567
+
+### 1. Duplicated retry loop in the uploader
+
+**Status:** fixed, [TECH-UPLOAD-002](../requirements/technical.md#tech-upload-002), 4f2a9c1 (PR 52)
+
+### 2. Global logger configured at import time
+
+**Status:** open: kept until the CLI is split
+```
+
 ## Commit Format
 
 ```text
