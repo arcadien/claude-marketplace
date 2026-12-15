@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.24.0] - 2026-12-15
+
+Code-quality audit reports (`audits/YYYY-MM-DD-code-quality-audit[-N].md`) join the RBD process, a request from tinySensor.
+
+### Features
+
+- feat(FUNC-PUSH-001): the push gate checks the newest audit report of each kind
+  (`YYYY-MM-DD-[<kind>-]audit[-N].md`), so a same-day rbd audit and code-quality audit no longer hide each other
+- feat(FUNC-AUDIT-001,FUNC-AUDIT-014,FUNC-AUDIT-017,FUNC-AUDIT-020): `/rbd-audit` reads only its own
+  `YYYY-MM-DD-audit[-N].md` reports for its pre-flight, since-last-audit start, numbering and status command
+- feat(FUNC-AUDIT-022,TECH-AUDIT-001): T9 check: a fixed code-quality finding lists at least one commit hash reachable
+  from the audited commit, and any requirement it links exists and is not draft; `formats.md` documents the report
+- feat(FUNC-REQ-011): a requirement born from a code-quality finding is linked from that finding's Status line, with no
+  `docs/feedback.md` entry; implementation commits may carry the trailer `Finding: audits/<report>.md#<n>`
+
+### Tests
+
+- test(FUNC-PUSH-001,FUNC-AUDIT-001,FUNC-AUDIT-014,FUNC-AUDIT-017,FUNC-AUDIT-020,FUNC-AUDIT-022,TECH-AUDIT-001,FUNC-REQ-011):
+  newest audit report of each kind, own reports, T9 and code-quality finding links
+- test(FUNC-AUDIT-022): T9 leaves open findings to the push gate, flags draft links
+
 ## [0.23.0] - 2026-12-12
 
 Feedback from printer-sidekick (parallel agents sharing one index, a `MECH` category), see `docs/feedback.md`.
