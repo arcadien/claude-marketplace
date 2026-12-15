@@ -108,6 +108,8 @@ FUNC-AUDIT-022|agents/audit-traceability.md|### T9
 FUNC-AUDIT-022|agents/audit-traceability.md|YYYY-MM-DD-code-quality-audit\[-N\]\.md
 FUNC-AUDIT-022|agents/audit-traceability.md|reachable from the audited commit
 FUNC-AUDIT-022|skills/rbd-audit/references/checklist.md|T9
+FUNC-AUDIT-022|agents/audit-traceability.md|Findings with status .open. are left to the push gate
+FUNC-AUDIT-022|agents/audit-traceability.md|whose status is .draft. → a T9 finding
 FUNC-AUDIT-022|skills/rbd/references/formats.md|YYYY-MM-DD-code-quality-audit\[-N\]\.md
 CONF-RULES-001|agents/audit-coherence.md|non_technical_without_code
 CONF-RULES-001|skills/rbd/references/formats.md|non_technical_without_code
