@@ -1,6 +1,6 @@
 # Architecture — RBD Plugin
 
-Last updated: 2026-12-15 — triggering requirement: [FUNC-PUSH-001](../requirements/functional.md#func-push-001)
+Last updated: 2026-12-15 — triggering requirement: [FUNC-AUDIT-001](../requirements/functional.md#func-audit-001)
 
 ---
 
@@ -170,7 +170,7 @@ If a future requirement introduces a component that depends on an external servi
 | [FUNC-IMPL-004](../requirements/functional.md#func-impl-004) | Production code linting before commit | `code-builder` |
 | [FUNC-IMPL-005](../requirements/functional.md#func-impl-005) | SCOPE TOO WIDE signal | `code-builder` |
 | [FUNC-IMPL-006](../requirements/functional.md#func-impl-006) | Architectural boundary check before writing any code | `code-builder` |
-| [FUNC-AUDIT-001](../requirements/functional.md#func-audit-001) | Block audit if open findings exist | `rbd-audit` |
+| [FUNC-AUDIT-001](../requirements/functional.md#func-audit-001) | Block audit if its own latest report has open findings | `rbd-audit` |
 | [FUNC-AUDIT-002](../requirements/functional.md#func-audit-002) | Parallel dispatch of coherence and traceability agents | `rbd-audit` |
 | [FUNC-AUDIT-003](../requirements/functional.md#func-audit-003) | C1 check — semantic overlap | `audit-coherence` |
 | [FUNC-AUDIT-004](../requirements/functional.md#func-audit-004) | C2 check — precision, testability, no test information | `audit-coherence` |
