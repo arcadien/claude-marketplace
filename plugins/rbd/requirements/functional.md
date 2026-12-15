@@ -788,6 +788,16 @@
 
 **Description:** `audit-traceability` runs the check mode of `/rbd-links` on the audited tree. Every broken requirement anchor generates a T8 finding (error); every known requirement ID cited without a link generates a T8 finding (warning).
 
+### FUNC-AUDIT-022
+
+**Title:** T9 check — fixed code-quality findings are traceable
+
+**Status:** validated
+
+**Dependencies:** [FUNC-AUDIT-002](functional.md#func-audit-002)
+
+**Description:** `audit-traceability` checks every code-quality audit report (`audits/YYYY-MM-DD-code-quality-audit[-N].md`), so that a fixed finding leads to the commits that fixed it and to the requirement behind them, if any. The `**Status:**` line of a finding with status `fixed` must list at least one commit hash, each reachable from the audited commit, and every requirement it links must exist with a status other than `draft`. No hash, an unknown hash, a broken requirement link or a link to a `draft` requirement generates a T9 finding (error). Findings with status `open` are left to the push gate ([FUNC-PUSH-001](functional.md#func-push-001)).
+
 ---
 
 ## Requirement Links (LINKS)
