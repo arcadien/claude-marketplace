@@ -212,6 +212,16 @@
 
 **Description:** When writing or challenging a requirement, the `requirement-analyst` keeps its text timeless: no dates, no field or bench narrative ("on `<date>` the unit sent…"), no former values. The observations behind a requirement go in the project's feedback journal, `docs/feedback.md`: one entry per observation, headed by its date or date range, newest last, ending with links to the requirements it supports. A requirement may link to the journal but never copies a date or narrative from it. Status lines (`Deprecated`, `**Superseded by:**`) are not history.
 
+### FUNC-REQ-011
+
+**Title:** A requirement born from a code-quality finding is linked from that finding
+
+**Status:** validated
+
+**Dependencies:** [FUNC-REQ-010](functional.md#func-req-010)
+
+**Description:** When a requirement comes from a finding of a code-quality audit report (`audits/YYYY-MM-DD-code-quality-audit[-N].md`), `requirement-analyst` links the requirement from that finding's `**Status:**` line in the `req(<ID>):` commit, and writes no `docs/feedback.md` entry for it: the report is an explicit analysis, not field feedback, and the finding already holds the evidence. Implementation commits of the requirement may name the finding with a body trailer `Finding: audits/<report>.md#<n>`; no hook checks it.
+
 ---
 
 ## Architecture (ARCH)
