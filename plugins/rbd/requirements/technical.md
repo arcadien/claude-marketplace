@@ -82,7 +82,7 @@
 
 **Dependencies:** none
 
-**Description:** The `audit-coherence` and `audit-traceability` agents must not write, edit, or delete any file. They only read requirement files, test files, commit history, and the architecture document, then return a JSON array of findings.
+**Description:** The `audit-coherence` and `audit-traceability` agents must not write, edit, or delete any file. They only read requirement files, test files, audit reports, commit history, and the architecture document, then return a JSON array of findings.
 
 ### TECH-AGENT-001
 
