@@ -1,6 +1,6 @@
 # Architecture — RBD Plugin
 
-Last updated: 2026-12-12 — triggering requirement: [CONF-CATEGORY-001](../requirements/configuration.md#conf-category-001)
+Last updated: 2026-12-15 — triggering requirement: [FUNC-PUSH-001](../requirements/functional.md#func-push-001)
 
 ---
 
@@ -96,7 +96,7 @@ Last updated: 2026-12-12 — triggering requirement: [CONF-CATEGORY-001](../requ
 | `rbd-metrics` | Skill | Reads all requirement files and git log; computes validated requirement counts and `test(ID):` commit coverage per category listed in `.rbd/config.yml` and per subcategory, bench-only coverage counted apart; prints ASCII structured report to stdout; supports `--json` and `--latency` flags; strictly read-only |
 | `rbd-review` | Skill | Triggered manually by MR/PR number or by `rbd` Phase 6; performs R1–R4 checks; generates review report; emits `REVIEW PASSED` or `REVIEW FAILED` |
 | `rbd-links` | Skill + script | Runs `rbd_links.py`: links every cited requirement ID in `requirements/*.md` and `docs/architecture.md` to its heading; `--check` lists broken or missing links without writing |
-| `pre-push hook` | Hook (PreToolUse) | Intercepts `git push` Bash calls; checks open audit findings; validates commit alignment |
+| `pre-push hook` | Hook (PreToolUse) | Intercepts `git push` Bash calls; checks open findings in the newest audit report of each kind; validates commit alignment |
 | `plan-file hook` | Hook (PreToolUse + git commit-msg) | Refuses a commit changing a plan file unless its prefix is `plan:` or accepted for that file in `.rbd/plan-files.yml`; checks the paths named after `--` when the commit has them, the index otherwise |
 | `rbd-arch-analyze` | Skill | Dispatches `arch-analyst`; provides full project context (requirements and `docs/architecture.md` of the target project); confirms output path to the user |
 | `arch-analyst` | Agent | Read-only; infers software components of the target project from requirement files and `docs/architecture.md`; produces `docs/analysis-YYYY-MM-DD.md` containing one global component partitioning diagram (`graph LR` or `classDiagram`) and one per-component diagram (`flowchart` or `stateDiagram`) for each identified software component |
@@ -195,7 +195,7 @@ If a future requirement introduces a component that depends on an external servi
 | [FUNC-REVIEW-005](../requirements/functional.md#func-review-005) | R3 check — commit prefix consistency, `feat` for added categories | `rbd-review` |
 | [FUNC-REVIEW-006](../requirements/functional.md#func-review-006) | R4 check — test presence for each impl commit, build/inspection exempt | `rbd-review` |
 | [FUNC-REVIEW-007](../requirements/functional.md#func-review-007) | Review report generation | `rbd-review` |
-| [FUNC-PUSH-001](../requirements/functional.md#func-push-001) | Block push if the latest audit report (review reports ignored) has open findings | `pre-push hook` |
+| [FUNC-PUSH-001](../requirements/functional.md#func-push-001) | Block push if the newest audit report of any kind has open findings (review reports ignored) | `pre-push hook` |
 | [FUNC-PUSH-002](../requirements/functional.md#func-push-002) | Commit alignment validation | `pre-push hook` |
 | [FUNC-PUSH-003](../requirements/functional.md#func-push-003) | rbd-review safety net trigger when remote MR exists | `rbd`, `rbd-review` |
 | [FUNC-PUSH-005](../requirements/functional.md#func-push-005) | Warning for stacked PRs | `rbd`, `rbd-review` |
