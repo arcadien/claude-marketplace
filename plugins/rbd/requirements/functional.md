@@ -536,7 +536,7 @@
 
 **Dependencies:** [FUNC-AUDIT-003](functional.md#func-audit-003), [FUNC-AUDIT-013](functional.md#func-audit-013)
 
-**Description:** After merging and deduplicating findings from both agents, `rbd-audit` generates a report `audits/YYYY-MM-DD-audit.md` (a second report on the same day is `YYYY-MM-DD-audit-2.md`, then `-audit-3.md`, and so on) containing a summary table and the detail of each finding with its status (open/excluded). Before dispatching its agents, `rbd-audit` records `git rev-parse HEAD`: the first line under the report title is `Audited commit: <full hash>`, followed by the branch and, when one exists, the PR/MR, so `git diff <hash>..HEAD` shows what changed since.
+**Description:** After merging and deduplicating findings from both agents, `rbd-audit` generates a report `audits/YYYY-MM-DD-audit.md` (a second `/rbd-audit` report on the same day is `YYYY-MM-DD-audit-2.md`, then `-audit-3.md`, and so on) containing a summary table and the detail of each finding with its status (open/excluded). Before dispatching its agents, `rbd-audit` records `git rev-parse HEAD`: the first line under the report title is `Audited commit: <full hash>`, followed by the branch and, when one exists, the PR/MR, so `git diff <hash>..HEAD` shows what changed since.
 
 ### FUNC-AUDIT-015
 
