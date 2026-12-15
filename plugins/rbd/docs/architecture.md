@@ -1,6 +1,6 @@
 # Architecture — RBD Plugin
 
-Last updated: 2026-12-15 — triggering requirement: [FUNC-AUDIT-001](../requirements/functional.md#func-audit-001)
+Last updated: 2026-12-15 — triggering requirement: [FUNC-AUDIT-022](../requirements/functional.md#func-audit-022)
 
 ---
 
@@ -35,7 +35,7 @@ Last updated: 2026-12-15 — triggering requirement: [FUNC-AUDIT-001](../require
 │  │                  │────┘      └─────────────────────────┘        │
 │  │  - merge findings│           ┌─────────────────────────┐        │
 │  │  - report gen    │──────────▶│  audit-traceability     │        │
-│  │  - resolution    │           │  (read-only, T1–T8)     │        │
+│  │  - resolution    │           │  (read-only, T1–T9)     │        │
 │  └──────────────────┘           └─────────────────────────┘        │
 │                                                                    │
 │  ┌──────────────────┐                                              │
@@ -92,7 +92,7 @@ Last updated: 2026-12-15 — triggering requirement: [FUNC-AUDIT-001](../require
 | `code-builder` | Agent | Reads test contracts; proposes design alternatives; verifies architectural boundary before writing any file (emits `ARCH MISMATCH` if a planned file cannot be mapped to a declared component); implements production code; runs full test suite and linter before commit; emits `SCOPE TOO WIDE` signal; never touches test files |
 | `rbd-audit` | Skill | Dispatches `audit-coherence` and `audit-traceability` in parallel; merges and deduplicates findings; generates timestamped report; resolves findings with user |
 | `audit-coherence` | Agent | Read-only; performs C1 (overlap), C2 (precision, no test information), C3 (dependency validity), C4 (circular deps), C5 (architecture coherence) checks |
-| `audit-traceability` | Agent | Read-only; performs T1 (test coverage, software tests or bench sheets), T2 (tag validity), T3 (impl coverage), T4 (plan file coverage), T5 (architecture currency), T6 (test structure), T7 (PLAT derives_from traceability), T8 (requirement ID links, via `rbd_links.py --check`) checks |
+| `audit-traceability` | Agent | Read-only; performs T1 (test coverage, software tests or bench sheets), T2 (tag validity), T3 (impl coverage), T4 (plan file coverage), T5 (architecture currency), T6 (test structure), T7 (PLAT derives_from traceability), T8 (requirement ID links, via `rbd_links.py --check`), T9 (fixed code-quality findings traceable) checks |
 | `rbd-metrics` | Skill | Reads all requirement files and git log; computes validated requirement counts and `test(ID):` commit coverage per category listed in `.rbd/config.yml` and per subcategory, bench-only coverage counted apart; prints ASCII structured report to stdout; supports `--json` and `--latency` flags; strictly read-only |
 | `rbd-review` | Skill | Triggered manually by MR/PR number or by `rbd` Phase 6; performs R1–R4 checks; generates review report; emits `REVIEW PASSED` or `REVIEW FAILED` |
 | `rbd-links` | Skill + script | Runs `rbd_links.py`: links every cited requirement ID in `requirements/*.md` and `docs/architecture.md` to its heading; `--check` lists broken or missing links without writing |
@@ -232,6 +232,7 @@ If a future requirement introduces a component that depends on an external servi
 | [FUNC-RELEASE-001](../requirements/functional.md#func-release-001) | Release gate on bench sheets | `rbd` |
 | [FUNC-LINKS-001](../requirements/functional.md#func-links-001) | rbd-links skill links every cited requirement ID | `rbd-links` |
 | [FUNC-AUDIT-021](../requirements/functional.md#func-audit-021) | T8 check — requirement ID links | `audit-traceability`, `rbd-links` |
+| [FUNC-AUDIT-022](../requirements/functional.md#func-audit-022) | T9 check — fixed code-quality findings are traceable | `audit-traceability` |
 | [CONF-PREFIX-001](../requirements/configuration.md#conf-prefix-001) | Project-specific extra commit prefixes | `pre-push hook` |
 | [CONF-DRAFT-001](../requirements/configuration.md#conf-draft-001) | Commit prefixes allowed to cite draft requirements | `pre-push hook`, `audit-traceability` |
 | [CONF-RULES-001](../requirements/configuration.md#conf-rules-001) | Optional rule: no code names in non-technical requirements | `audit-coherence` |
