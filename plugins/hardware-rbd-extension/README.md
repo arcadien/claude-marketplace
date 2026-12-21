@@ -8,7 +8,7 @@ their sources.
 
 | Skill | Use |
 |---|---|
-| `/hardware-rbd-extension:hw-change <description>` | Change wiring, parts, connectors, dimensions, a schematic / PCB or a printed part: preflight (hooks, tools, RBD), conventions in `CLAUDE.md`, sources then generated outputs and docs (subagents), review loop (max 3 rounds), one commit per area. |
+| `/hardware-rbd-extension:hw-change <description>` | Change wiring, parts, connectors, dimensions, a schematic / PCB or a printed part: preflight (hooks, tools, RBD), conventions in `CLAUDE.md`, sources then generated outputs and docs (subagents), a slicer check by you before a printed part is committed, review loop (max 3 rounds), one commit per area, print and bench feedback recorded. |
 | `/hardware-rbd-extension:hw-review [all \| <docs>]` | Read-only review of the wiring guide, PDFs, diagrams, design notes, BOM and bench sheets; walks the findings with you and grows the project checklist. |
 
 Agent: `doc-reviewer` (read-only, findings table with `FINDINGS: n`).
@@ -38,4 +38,5 @@ tool is reported with the outputs it leaves un-regenerated.
 
 ## Tests
 
-`sh tests/run.sh`: self-tests of the scripts.
+`sh tests/run.sh`: self-tests of the scripts. `bash tests/test_contracts.sh`: rules the skills, the agent and the
+checklists must state.

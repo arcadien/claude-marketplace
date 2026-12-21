@@ -14,15 +14,16 @@ You orchestrate this workflow. Subagents edit files. **Only you commit and push.
 Plugin files: `${CLAUDE_PLUGIN_ROOT}` is the root of this plugin (`scripts/`, `skills/`, `agents/`). If the variable
 is not expanded, it is two directories above this file. Read next to this file as needed:
 - `kicad.md`: KiCad headless (CLI, pcbnew scripting, text edits of schematics, generated schematics, reviews);
-- `patterns.md`: generated hardware docs (project layout, board plans, wiring guides, check stages).
+- `patterns.md`: generated hardware docs (project layout, board plans, wiring guides, check stages);
+- `printing.md`: rules and default limits for 3D-printed parts, whenever a printed part changes.
 
 **The project's `CLAUDE.md` wins** over every default in this plugin: colour code, connector types, wire gauges,
 doc language, commit prefixes, where the review checklist lives.
 
 ## 0. Preflight (you, sequential)
 
-1. `git status` and `git log --oneline -10`. If the tree is dirty with unrelated work, stop and ask. If on the default
-   branch and the project works on branches, create one first.
+1. `git status` and `git log --oneline -10`. If the tree is dirty with unrelated work, stop and offer to work in a
+   separate git worktree. If on the default branch and the project works on branches, create one first.
 2. Read the git hooks (`.git/hooks/`, `core.hooksPath`, a `make hook` target, and Claude Code hooks of other plugins,
    such as an RBD pre-push check) and note the **exact** commit prefixes they accept. Use only those prefixes. If the
    project uses requirement-based development (`.rbd/config.yml` present), a hardware change needs a validated
@@ -100,8 +101,20 @@ not edit others), and this instruction: "Do not commit. Report the files you cha
   resistor-placement rule. A PCB follows its schematic, never the reverse.
 - Make sure every SCAD file still renders with no WARNING (`openscad -o out.stl <file>`, or `--export-format png`
   for 2D) and that the KiCad ERC (and DRC with schematic parity, for a PCB) passes: see `kicad.md`.
+- Printed parts: apply `printing.md`, turn the limits the model can compute into assertions, and report each rule as
+  met, not met or not checked.
 - Output a short **change manifest**: parts added, removed or renamed, connectors, wires (colour, from → to, end
   types, length), and dimensions changed.
+
+**Printed parts** (you, after A, before B and C). Skip it when no printed part changed.
+
+1. A slicer project (`*.3mf`) is arranged by the user: never regenerate or rearrange its plates, positions or
+   settings. To refresh its meshes, ask the user to close it in the slicer, run the project's own tool, then ask them
+   to reopen it: an open session would save the old meshes over the new ones. Without such a tool, export the meshes
+   and list the parts to reload.
+2. Before committing a printed part, ask the user to slice it and look at the first layer, supports, bridges and
+   dropped thin features. Wait for the answer. A problem goes back to A. Ask again if
+   the part changes after this check, for example in the review loop.
 
 **B. Generated outputs** and **C. Docs** run **in parallel** (two subagents in one message). Pass both the A
 manifest.
@@ -160,3 +173,12 @@ Only when the reviewer reports no error or warning (or the user accepts the rema
 Keep the report short: what changed, the commits (hash and subject) and whether they are pushed, tools that were
 missing and the outputs they left un-regenerated, the number of review rounds, and any exception added to the
 project checklist.
+
+## 6. Print and bench feedback
+
+When the user reports the result of a print or a bench test:
+
+- measured values go to the project's measurements document, with the date, the filament and the print settings;
+- what was observed, and the change it led to, goes to the project's feedback log (default `docs/feedback.md`);
+- requirements and models keep only the current rule or value. If the result contradicts a requirement, amend it
+  through the rbd workflow before the model changes.
