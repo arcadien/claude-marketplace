@@ -80,10 +80,82 @@ FUNC-CHG-002|skills/hw-change/SKILL.md|dirty with unrelated work, stop and offer
 CASES
 }
 
+test_hw_doc_skill() {
+  # @req: FUNC-DOC-001
+  # Given the plugin, when the document references are searched, then hw-doc owns them and the others point to it
+  check_cases <<'CASES'
+FUNC-DOC-001|skills/hw-doc/SKILL.md|^--- name: hw-doc
+FUNC-DOC-001|skills/hw-doc/SKILL.md|without a hardware change
+FUNC-DOC-001|skills/hw-doc/SKILL.md|patterns\.md
+FUNC-DOC-001|skills/hw-doc/SKILL.md|multiwire\.md
+FUNC-DOC-001|skills/hw-doc/SKILL.md|ships no generator
+FUNC-DOC-001|skills/hw-doc/SKILL.md|[Cc]opy and adapt
+FUNC-DOC-001|skills/hw-doc/patterns.md|Generated hardware docs
+FUNC-DOC-001|skills/hw-change/SKILL.md|hw-doc/patterns\.md
+FUNC-DOC-001|skills/hw-change/SKILL.md|hw-doc/multiwire\.md
+FUNC-DOC-001|agents/doc-reviewer.md|hw-doc/multiwire\.md
+FUNC-DOC-001|README.md|hw-doc
+CASES
+  # Given the move, when hw-change is listed, then its old copy of patterns.md is gone
+  if [ -e skills/hw-change/patterns.md ]; then
+    FAIL=$((FAIL + 1)); echo "  FAIL: FUNC-DOC-001 — skills/hw-change/patterns.md still exists"
+  else PASS=$((PASS + 1)); fi
+}
+
+test_multiwire_rules() {
+  # @req: FUNC-DOC-002
+  # Given the multi-wire rules, when searched for each rule, then each is stated
+  check_cases <<'CASES'
+FUNC-DOC-002|skills/hw-doc/multiwire.md|connection point to the next
+FUNC-DOC-002|skills/hw-doc/multiwire.md|changes folio keeps its number
+FUNC-DOC-002|skills/hw-doc/multiwire.md|drawn black
+FUNC-DOC-002|skills/hw-doc/multiwire.md|ring of the wire's colour at each end
+FUNC-DOC-002|skills/hw-doc/multiwire.md|no common bar
+FUNC-DOC-002|skills/hw-doc/multiwire.md|filled disc[^.]*JST male
+FUNC-DOC-002|skills/hw-doc/multiwire.md|circle[^.]*JST female
+FUNC-DOC-002|skills/hw-doc/multiwire.md|filled square[^.]*Dupont male
+FUNC-DOC-002|skills/hw-doc/multiwire.md|hollow square[^.]*Dupont female
+FUNC-DOC-002|skills/hw-doc/multiwire.md|filled triangle[^.]*soldered
+FUNC-DOC-002|skills/hw-doc/multiwire.md|A4 landscape
+FUNC-DOC-002|skills/hw-doc/multiwire.md|10 numbered columns
+FUNC-DOC-002|skills/hw-doc/multiwire.md|`n → f\.c`
+FUNC-DOC-002|skills/hw-doc/multiwire.md|length table[^.]*own folio
+FUNC-DOC-002|skills/hw-doc/multiwire.md|one vertical
+FUNC-DOC-002|skills/hw-doc/multiwire.md|end to end
+FUNC-DOC-002|skills/hw-doc/multiwire.md|2\.5 mm
+FUNC-DOC-002|skills/hw-doc/multiwire.md|under a cross-reference label
+FUNC-DOC-002|skills/hw-doc/multiwire.md|as wide as its name
+FUNC-DOC-002|skills/hw-doc/multiwire.md|refuses to output
+FUNC-DOC-002|skills/hw-doc/multiwire.md|two adjacent blocks
+FUNC-DOC-002|skills/hw-doc/multiwire.md|not a folio boundary
+FUNC-DOC-002|skills/hw-review/checklist.md|[Mm]ulti-wire diagram
+CASES
+}
+
+test_wire_numbers() {
+  # @req: FUNC-DOC-003
+  # Given the document patterns, when searched for the numbering rule, then numbers are frozen identifiers
+  check_cases <<'CASES'
+FUNC-DOC-003|skills/hw-doc/patterns.md|identifies a wire[^.]*not a rank
+FUNC-DOC-003|skills/hw-doc/patterns.md|build order[^.]*otherwise[^.]*diagram order
+FUNC-DOC-003|skills/hw-doc/patterns.md|never reused
+FUNC-DOC-003|skills/hw-doc/patterns.md|next free number
+FUNC-DOC-003|skills/hw-doc/patterns.md|[Gg]aps are allowed
+FUNC-DOC-003|skills/hw-doc/patterns.md|`w1`, `w12`
+FUNC-DOC-003|skills/hw-doc/patterns.md|bare on the diagram
+FUNC-DOC-003|skills/hw-doc/patterns.md|duplicate number
+FUNC-DOC-003|skills/hw-doc/multiwire.md|patterns\.md
+FUNC-DOC-003|skills/hw-review/checklist.md|never reused
+CASES
+}
+
 test_printing_rules
 test_printability_check
 test_slicer_projects
 test_print_feedback
 test_review_and_preflight
+test_hw_doc_skill
+test_multiwire_rules
+test_wire_numbers
 echo "Results: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

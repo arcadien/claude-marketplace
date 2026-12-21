@@ -135,3 +135,33 @@
 **Status:** validated  
 **Dependencies:** [FUNC-CHG-002](functional.md#func-chg-002)  
 **Description:** When the project uses rbd (`.rbd/config.yml` present), hw-change requires a validated requirement before changing hardware, uses the commit prefixes of `.rbd/config.yml` (`extra_commit_prefixes`, e.g. `hw`) instead of guessing them from the hooks, and creates or updates the bench test sheet `tests/bench/<ID>.md` of each requirement that can only be verified on the bench. Without rbd, the plugin works on its own.
+
+### FUNC-DOC-001
+
+**Title:** Builder documents skill (hw-doc)
+
+**Status:** validated
+
+**Dependencies:** [FUNC-CHG-004](functional.md#func-chg-004), [FUNC-REV-002](functional.md#func-rev-002)
+
+**Description:** `/hardware-rbd-extension:hw-doc <document>` creates or updates a builder document (wiring guide, multi-wire diagram, wire length table, board plans) from the project's own generators, without a hardware change. It owns the document references (`patterns.md`, `multiwire.md`); hw-change follows them when a change regenerates a document, and `doc-reviewer` checks documents against them. The plugin ships no generator: one is copied and adapted from a project that has it.
+
+### FUNC-DOC-002
+
+**Title:** Multi-wire diagram rules
+
+**Status:** validated
+
+**Dependencies:** [FUNC-DOC-001](functional.md#func-doc-001), [FUNC-DOC-003](functional.md#func-doc-003)
+
+**Description:** `multiwire.md` states the rules of the electrician-style multi-wire diagram: one number per wire from one connection point to the next, kept across folios; wires drawn black with a ring of the wire's colour at each end; GND and every supply drawn wire by wire, no common bars; end symbols (filled disc JST male, circle JST female, filled square Dupont male, hollow square Dupont female, filled triangle soldered); one physical zone per A4 landscape folio, frame split in 10 numbered columns, cross-references `n → f.c` at the frame edge; wire lengths in a separate table on its own folio; a connector pair drawn as two adjacent male / female blocks on the folio where it sits. Readability rules are asserted by the generator, which refuses to output otherwise: never two wires on one vertical or end to end on one track, neighbouring verticals at least 2.5 mm apart on A4, no wire under a cross-reference label, a block at least as wide as its name.
+
+### FUNC-DOC-003
+
+**Title:** Frozen wire numbers
+
+**Status:** validated
+
+**Dependencies:** [FUNC-DOC-001](functional.md#func-doc-001)
+
+**Description:** A wire number identifies a wire and is shared by every document (multi-wire diagram, assembly guide, length table). It is given when the wire is created, in build order when there is a preferred one, otherwise in diagram order; the assembly guide then cites numbers in its own order. Once given, a number never changes: a removed wire's number is never reused and a new wire takes the next free number, so gaps are allowed. Numbers are written `w1`, `w12` in the docs and bare on the diagram. A generator fails on a duplicate number or a wire without one.

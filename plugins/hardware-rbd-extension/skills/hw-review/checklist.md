@@ -36,7 +36,10 @@ Each check: what to compare, and where the truth lives.
 - Every build step number cited in a bench sheet or in the bring-up order exists in the assembly or wiring guide and
   still names the step meant: renumbering the guide breaks them silently.
 - One test chronology: one document owns the test order, procedures are written once and linked.
-- Every abbreviation and part code (P1, J1, W12…) is defined at first use or in a legend.
+- Every abbreviation and part code (P1, J1, w12…) is defined at first use or in a legend.
+- Wire numbers (`${CLAUDE_PLUGIN_ROOT}/skills/hw-doc/patterns.md`, *Wire numbers*): one number per wire, the same in every document, no
+  duplicate, no wire without one; a removed wire's number is never reused (compare with the previous version of the
+  generator's data: a wire that kept its ends but changed number is a finding).
 - Every link and cross-reference resolves (file exists, anchor exists).
 - Safety notes (polarity, cell handling, fuse, mains, hot plug) stand before the step that needs them.
 
@@ -46,6 +49,10 @@ Each check: what to compare, and where the truth lives.
   colours tell apart in print.
 - An HTML page and its PDF tell the same thing (same step count, same wire count).
 - Images carry no EXIF/GPS: `python3 -I ${CLAUDE_PLUGIN_ROOT}/scripts/strip_exif.py --check <paths>`.
+
+### Multi-wire diagram
+- Apply every rule of `${CLAUDE_PLUGIN_ROOT}/skills/hw-doc/multiwire.md` (*Drawing*, *Readability*, *Review*) to
+  each folio.
 
 ### Language
 - The project's doc language everywhere, generated drawings included (titles, labels, abbreviations); one decimal

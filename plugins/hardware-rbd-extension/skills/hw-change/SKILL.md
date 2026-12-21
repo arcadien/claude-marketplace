@@ -14,7 +14,8 @@ You orchestrate this workflow. Subagents edit files. **Only you commit and push.
 Plugin files: `${CLAUDE_PLUGIN_ROOT}` is the root of this plugin (`scripts/`, `skills/`, `agents/`). If the variable
 is not expanded, it is two directories above this file. Read next to this file as needed:
 - `kicad.md`: KiCad headless (CLI, pcbnew scripting, text edits of schematics, generated schematics, reviews);
-- `patterns.md`: generated hardware docs (project layout, board plans, wiring guides, check stages);
+- `../hw-doc/patterns.md`: generated hardware docs (project layout, board plans, wiring guides, wire numbers, check
+  stages), and `../hw-doc/multiwire.md` for a multi-wire diagram (both owned by the `hw-doc` skill);
 - `printing.md`: rules and default limits for 3D-printed parts, whenever a printed part changes.
 
 **The project's `CLAUDE.md` wins** over every default in this plugin: colour code, connector types, wire gauges,
@@ -121,12 +122,13 @@ manifest.
 
 B:
 - Regenerate **all** renders, not only the ones that look affected, plus the printable wiring guide PDF with wire
-  lengths, using the repo's build scripts (`patterns.md` if the repo has none yet).
+  lengths, using the repo's build scripts (`../hw-doc/patterns.md` if the repo has none yet).
 - Check the PDF: `pdfinfo` for the page count and size (A4 unless the project says otherwise). Rasterize each page
   with `pdftoppm -r 50 -png` and look at it.
   - Remove blank or near-blank pages by fixing their cause in the generator; don't just delete them from the output.
   - Labels must be readable at print size (≥ 7 pt effective). Split or rescale diagrams that are too dense.
-- Every wire in the PDF shows its colour, length and both end types.
+- Every wire in the PDF shows its number, colour and both end types, and its length in the guide or the length
+  table (never on a multi-wire diagram). A wire keeps its number: `../hw-doc/patterns.md`, *Wire numbers*.
 - Strip metadata from every new or changed image: `python3 -I ${CLAUDE_PLUGIN_ROOT}/scripts/strip_exif.py <paths>`.
 
 C:

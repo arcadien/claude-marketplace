@@ -2,7 +2,7 @@
 
 The hardware docs are generated from one source of truth and checked by scripts, never hand-edited in the KiCad
 GUI or a drawing tool. A change touches the source, regenerates every output and passes the checks in the same
-commit. KiCad specifics (CLI, pcbnew, schematic generator, reviews): `kicad.md`.
+commit. KiCad specifics (CLI, pcbnew, schematic generator, reviews): `../hw-change/kicad.md`.
 
 Scripts shipped with the plugin (`${CLAUDE_PLUGIN_ROOT}/scripts/`): `strip_exif.py`, `html2pdf.py`, `sexp.py`.
 
@@ -53,11 +53,23 @@ Checks before drawing:
 - every part also in the schematic has its pins on the schematic's nets under the same names (an explicit `ALIAS`
   map for names that differ, e.g. `3V3` = `+3V3`), and every harness wire's net is a schematic net.
 
+## Wire numbers
+
+One numbering source for every document: multi-wire diagram, assembly guide, length table.
+
+- A number identifies a wire, it is not a rank. It is given when the wire is created: in build order when there is
+  a preferred one, otherwise in diagram order. The assembly guide then cites the numbers in its own order.
+- Once given, a number never changes: a removed wire's number is never reused, a new wire takes the next free
+  number. Gaps are allowed. Renumbering would mean re-marking wires already cut.
+- Written `w1`, `w12` in the docs (guide, tables, notes); bare on the diagram.
+- The generator keeps the numbers in its data (never derived from a sort) and fails on a duplicate number or a wire
+  without one.
+
 ## Harness guide
 
-Every wire gets a number `W1…` in build order, both ends typed (soldered / Dupont / JST-XH, F / M), a colour,
-rings / band, and a cut length (estimate + tolerance). Each build step has its diagram, its wire table and links
-to its bench test (the test itself lives in `tests/bench/`, in the order of `bring-up.md`).
+Every wire has its number (above), both ends typed (soldered / Dupont / JST-XH, F / M), a colour, rings / band, and
+a cut length (estimate + tolerance). Each build step has its diagram, its wire table and links to its bench test
+(the test itself lives in `tests/bench/`, in the order of `bring-up.md`). Multi-wire diagram: `multiwire.md`.
 
 ## Rules worth adopting
 

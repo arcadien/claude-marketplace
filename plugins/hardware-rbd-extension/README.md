@@ -9,6 +9,7 @@ their sources.
 | Skill | Use |
 |---|---|
 | `/hardware-rbd-extension:hw-change <description>` | Change wiring, parts, connectors, dimensions, a schematic / PCB or a printed part: preflight (hooks, tools, RBD), conventions in `CLAUDE.md`, sources then generated outputs and docs (subagents), a slicer check by you before a printed part is committed, review loop (max 3 rounds), one commit per area, print and bench feedback recorded. |
+| `/hardware-rbd-extension:hw-doc <document>` | Create or update a builder document without a hardware change: wiring guide, multi-wire diagram (`multiwire.md`), wire length table, board plans. Owns the document rules (`patterns.md`) and the frozen wire numbers (`w1`, `w12`). The generator stays in the project. |
 | `/hardware-rbd-extension:hw-review [all \| <docs>]` | Read-only review of the wiring guide, PDFs, diagrams, design notes, BOM and bench sheets; walks the findings with you and grows the project checklist. |
 
 Agent: `doc-reviewer` (read-only, findings table with `FINDINGS: n`).
