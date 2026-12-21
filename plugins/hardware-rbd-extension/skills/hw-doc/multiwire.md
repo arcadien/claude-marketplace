@@ -9,8 +9,7 @@ assembly guide and the length table.
 
 1. One number per wire, from one connection point to the next: a wire through a connector pair is two wires, two
    numbers. A wire that changes folio keeps its number.
-2. One numbering source for the diagram, the assembly guide and the length table; numbers are bare on the diagram
-   (`12`), written `w12` elsewhere.
+2. One numbering source for the diagram, the assembly guide and the length table: `patterns.md`, *Wire numbers*.
 3. Every wire is drawn black (colours make crossing out finished wires hard), with a small ring of the wire's colour
    at each end, next to the number.
 4. GND and every supply (3V3, 5 V, VBAT…) drawn wire by wire: no common bar.
