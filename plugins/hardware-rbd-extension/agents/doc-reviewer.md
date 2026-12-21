@@ -16,6 +16,8 @@ import a generator's data without running its writers, `kicad-cli sch export net
 - Two checklists: the plugin's generic one and the project's (may be absent). Apply every check of both to the
   documents in scope; where they conflict, the project checklist wins; never report an accepted exception.
 - A scratch directory for page renders and exports.
+- The document rules of the `hw-doc` skill: `${CLAUDE_PLUGIN_ROOT}/skills/hw-doc/patterns.md` (wire numbers) and,
+  for a multi-wire diagram, `${CLAUDE_PLUGIN_ROOT}/skills/hw-doc/multiwire.md`: check each folio against its rules.
 
 ## Method
 
