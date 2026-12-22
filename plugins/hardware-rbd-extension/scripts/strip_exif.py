@@ -24,6 +24,8 @@ def strip_jpeg(d):
     while i < len(d):
         if d[i] != 0xFF:
             raise ValueError(f'bad marker at {i}')
+        while d[i + 1] == 0xFF:  # fill bytes allowed before a marker
+            i += 1
         m = d[i + 1]
         if m == 0xDA:  # start of scan: the rest is image data
             out.append(d[i:])
@@ -87,6 +89,7 @@ def self_test():
     jpg = (b'\xff\xd8' + b'\xff\xe0\x00\x04JF' + b'\xff\xe1\x00\x06Exif' + b'\xff\xfe\x00\x04hi'
            + b'\xff\xda\x00\x02' + b'\x12\x34\xff\xd9')
     assert strip_jpeg(jpg) == b'\xff\xd8\xff\xe0\x00\x04JF\xff\xda\x00\x02\x12\x34\xff\xd9'
+    assert strip_jpeg(jpg.replace(b'\xff\xe1', b'\xff\xff\xe1')) == strip_jpeg(jpg)
 
     def chunk(k, body):
         return struct.pack('>I', len(body)) + k + body + struct.pack('>I', zlib.crc32(k + body))
