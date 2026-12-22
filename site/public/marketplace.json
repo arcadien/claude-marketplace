@@ -17,7 +17,7 @@
         "url": "https://github.com/arcadien/claude-marketplace.git",
         "path": "plugins/rbd",
         "ref": "main",
-        "sha": "cede1ee3aaab7228bcf0afcc80a1f13a45510af5"
+        "sha": "486512a8cbe03f35a65fae606d0629065ac44b25"
       }
     },
     {
@@ -32,12 +32,12 @@
         "url": "https://github.com/arcadien/claude-marketplace.git",
         "path": "plugins/magi",
         "ref": "main",
-        "sha": "cede1ee3aaab7228bcf0afcc80a1f13a45510af5"
+        "sha": "486512a8cbe03f35a65fae606d0629065ac44b25"
       }
     },
     {
       "name": "hardware-rbd-extension",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Hardware change workflow for maker repositories: OpenSCAD + KiCad sources, generated renders, wiring guides and multi-wire diagrams, BOM, a cross-checking doc review, and helper scripts (EXIF stripping, HTML to PDF, KiCad S-expressions).",
       "author": {
         "name": "Aurelien"
@@ -47,7 +47,7 @@
         "url": "https://github.com/arcadien/claude-marketplace.git",
         "path": "plugins/hardware-rbd-extension",
         "ref": "main",
-        "sha": "cede1ee3aaab7228bcf0afcc80a1f13a45510af5"
+        "sha": "486512a8cbe03f35a65fae606d0629065ac44b25"
       }
     }
   ]

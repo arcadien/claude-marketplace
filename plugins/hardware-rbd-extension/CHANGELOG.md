@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.1] - 2026-12-22
+
+### Fixes
+
+- fix(hw-doc): draw module-header connector halves and check both halves
+- fix(sexp): decode \n escapes so multi-line KiCad text survives a round trip
+- fix(html2pdf): fail the handshake when Firefox closes the socket instead of spinning
+- fix(strip_exif): report a truncated JPEG and go on instead of aborting the run
+- fix(strip_exif): skip JPEG fill bytes so metadata after them is still stripped
+- fix(strip_exif): write through a temp file so a failed write keeps the original image
+
+### Tests
+
+- test(hw-doc): state the module-header connector rule in FUNC-DOC-002 and its contract
+
 ## [0.2.0] - 2026-12-22
 
 Builder documents get their own skill, `hw-doc`, with the multi-wire diagram tried in SPIT; 3D-printed parts get
