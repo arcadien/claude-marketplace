@@ -165,3 +165,13 @@
 **Dependencies:** [FUNC-DOC-001](functional.md#func-doc-001)
 
 **Description:** A wire number identifies a wire and is shared by every document (multi-wire diagram, assembly guide, length table). It is given when the wire is created, in build order when there is a preferred one, otherwise in diagram order; the assembly guide then cites numbers in its own order. Once given, a number never changes: a removed wire's number is never reused and a new wire takes the next free number, so gaps are allowed. Numbers are written `w1`, `w12` in the docs and bare on the diagram. A generator fails on a duplicate number or a wire without one.
+
+### FUNC-DOC-004
+
+**Title:** Joint of several wires on one point
+
+**Status:** validated
+
+**Dependencies:** [FUNC-DOC-002](functional.md#func-doc-002), [FUNC-DOC-003](functional.md#func-doc-003)
+
+**Description:** `patterns.md` states how several wire ends on one point are joined, chosen by the type of end point: on a module pad (small, can lift off when reheated) the wires are spliced into one conductor 1 cm before the pad; in a hole of a hand-wired board they are soldered together in the hole; in a crimp contact they are crimped together. The generator derives the guide instruction, the table notes and the diagram's splice mark from the wire list; no list of junctions is kept by hand. `multiwire.md` marks a splice with a `· splice` tag on the pad's terminal, in the legend. The reviewer lists every point with more than one wire end and checks that the guide gives one consistent joint instruction for each (step text and table notes agree).
