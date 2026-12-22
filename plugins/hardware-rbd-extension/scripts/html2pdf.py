@@ -28,7 +28,10 @@ class WS:
                         f'Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n').encode())
         head = b''
         while b'\r\n\r\n' not in head:
-            head += self.s.recv(1)
+            byte = self.s.recv(1)
+            if not byte:
+                raise OSError('connection closed during handshake')
+            head += byte
         if b' 101 ' not in head.split(b'\r\n')[0]:
             raise RuntimeError(head.decode(errors='replace'))
         self.n = 0

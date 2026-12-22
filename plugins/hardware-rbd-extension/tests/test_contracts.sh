@@ -128,6 +128,9 @@ FUNC-DOC-002|skills/hw-doc/multiwire.md|as wide as its name
 FUNC-DOC-002|skills/hw-doc/multiwire.md|refuses to output
 FUNC-DOC-002|skills/hw-doc/multiwire.md|two adjacent blocks
 FUNC-DOC-002|skills/hw-doc/multiwire.md|not a folio boundary
+FUNC-DOC-002|skills/hw-doc/multiwire.md|module's own header[^.]*still drawn
+FUNC-DOC-002|skills/hw-doc/multiwire.md|both halves, adjacent in one row
+FUNC-DOC-002|skills/hw-doc/multiwire.md|halves against the connector list
 FUNC-DOC-002|skills/hw-review/checklist.md|[Mm]ulti-wire diagram
 CASES
 }

@@ -24,6 +24,8 @@ def strip_jpeg(d):
     while i < len(d):
         if d[i] != 0xFF:
             raise ValueError(f'bad marker at {i}')
+        while d[i + 1] == 0xFF:  # fill bytes allowed before a marker
+            i += 1
         m = d[i + 1]
         if m == 0xDA:  # start of scan: the rest is image data
             out.append(d[i:])
@@ -68,7 +70,9 @@ def strip(path, check=False):
             print(f'METADATA {path}')
         return s != d
     if s != d:
-        open(path, 'wb').write(s)
+        with open(path + '.tmp', 'wb') as f:  # a failed write must not cut the original
+            f.write(s)
+        os.replace(path + '.tmp', path)
         print(f'stripped {path} ({len(d) - len(s)} bytes)')
     return False
 
@@ -87,6 +91,7 @@ def self_test():
     jpg = (b'\xff\xd8' + b'\xff\xe0\x00\x04JF' + b'\xff\xe1\x00\x06Exif' + b'\xff\xfe\x00\x04hi'
            + b'\xff\xda\x00\x02' + b'\x12\x34\xff\xd9')
     assert strip_jpeg(jpg) == b'\xff\xd8\xff\xe0\x00\x04JF\xff\xda\x00\x02\x12\x34\xff\xd9'
+    assert strip_jpeg(jpg.replace(b'\xff\xe1', b'\xff\xff\xe1')) == strip_jpeg(jpg)
 
     def chunk(k, body):
         return struct.pack('>I', len(body)) + k + body + struct.pack('>I', zlib.crc32(k + body))
@@ -106,7 +111,7 @@ if __name__ == '__main__':
         try:
             if strip(p, check):
                 bad = 1
-        except (ValueError, struct.error) as e:
+        except (ValueError, IndexError, struct.error) as e:
             print(f'ERROR {p}: {e}, left untouched')
             bad = 1
     sys.exit(bad)

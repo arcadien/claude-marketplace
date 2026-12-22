@@ -12,7 +12,7 @@ def parse(text):
         o, c, q, a = m.groups()
         if o: stack.append(cur); cur = []
         elif c: done = cur; cur = stack.pop(); cur.append(done)
-        elif q is not None: cur.append(Q(q.replace('\\"', '"').replace('\\\\', '\\')))
+        elif q is not None: cur.append(Q(re.sub(r'\\(.)', lambda e: '\n' if e[1] == 'n' else e[1], q, flags=re.S)))
         elif a is not None: cur.append(a)
     assert not stack
     return cur[0]

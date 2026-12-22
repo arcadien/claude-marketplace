@@ -28,7 +28,9 @@ assembly guide and the length table.
    frame column `c`.
 7. Wire lengths are not on the drawing: they go in the length table, on its own folio.
 8. A connector pair is drawn as two adjacent blocks (male / female) on the folio where it physically sits: a
-   disconnection point, not a folio boundary.
+   disconnection point, not a folio boundary. A half that is a module's own header (pins, no harness wire ends on
+   it) is still drawn, with its pins in the same order as the mating half, and the folio key names the module: a
+   generator that builds blocks from wire ends must add it.
 
 ## Readability (asserted by the generator)
 
@@ -38,10 +40,13 @@ The generator checks these and refuses to output a folio that breaks one, listin
 - the two block rows share one grid with interleaved slots, so neighbouring verticals are a full pitch apart, at
   least 2.5 mm on A4;
 - no wire runs under a cross-reference label;
-- a block is at least as wide as its name.
+- a block is at least as wide as its name;
+- every connector on a folio has both halves, adjacent in one row.
 
 ## Review
 
 `doc-reviewer` renders every folio and checks rules 1-8 by eye and against the generator's wire data: same numbers
 and ends as the guide and the length table, every cross-reference landing on a wire of the same number at the
-named folio and column, every symbol in the legend.
+named folio and column, every symbol in the legend. For rule 8 it checks the halves against the connector list, not
+only against the wires: a connector with one half drawn (typically a housing whose mate is a module header) is a
+finding.
