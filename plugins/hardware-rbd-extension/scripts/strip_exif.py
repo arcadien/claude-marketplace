@@ -70,7 +70,9 @@ def strip(path, check=False):
             print(f'METADATA {path}')
         return s != d
     if s != d:
-        open(path, 'wb').write(s)
+        with open(path + '.tmp', 'wb') as f:  # a failed write must not cut the original
+            f.write(s)
+        os.replace(path + '.tmp', path)
         print(f'stripped {path} ({len(d) - len(s)} bytes)')
     return False
 
