@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0] - 2026-12-22
+
+### Features
+
+- feat(hw-doc): add FUNC-DOC-004, joint of several wires on one point
+- feat(hw-doc): join several wires on one point by end point type, mark splices, review joints
+
+### Tests
+
+- test(hw-doc): contract for FUNC-DOC-004, joint chosen by end point type
+
 ## [0.2.1] - 2026-12-22
 
 ### Fixes

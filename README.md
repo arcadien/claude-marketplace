@@ -53,7 +53,7 @@ Drives hardware changes end to end (OpenSCAD, KiCad, wiring guides, multi-wire d
 
 | | |
 |---|---|
-| Version | `0.2.1` |
+| Version | `0.3.0` |
 | Documentation | [plugins/hardware-rbd-extension/README.md](plugins/hardware-rbd-extension/README.md) |
 | Changelog | [plugins/hardware-rbd-extension/CHANGELOG.md](plugins/hardware-rbd-extension/CHANGELOG.md) |
 
