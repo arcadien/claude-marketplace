@@ -23,6 +23,9 @@ assembly guide and the length table.
    | hollow square | Dupont female |
    | filled triangle | soldered |
 
+   A splice before a module pad (`patterns.md`, *Several wires on one point*) is marked with a `· splice` tag on the
+   pad's terminal, also in the legend.
+
 6. One physical zone (a leg, a column, a box) per A4 landscape folio. The frame is split in 10 numbered columns; a
    wire leaving the folio ends at the frame edge on the cross-reference `n → f.c`: wire `n` continues on folio `f`,
    frame column `c`.

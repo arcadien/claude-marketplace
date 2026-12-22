@@ -152,6 +152,20 @@ FUNC-DOC-003|skills/hw-review/checklist.md|never reused
 CASES
 }
 
+test_wire_joints() {
+  # @req: FUNC-DOC-004
+  # Given several wire ends on one point, when the rules are searched, then the joint follows the end point type
+  check_cases <<'CASES'
+FUNC-DOC-004|skills/hw-doc/patterns.md|module pad[^.]*splice[^.]*1 cm before the pad
+FUNC-DOC-004|skills/hw-doc/patterns.md|hole of a hand-wired board[^.]*solder[^.]*together in the hole
+FUNC-DOC-004|skills/hw-doc/patterns.md|crimp contact[^.]*crimp[^.]*together
+FUNC-DOC-004|skills/hw-doc/patterns.md|derives[^.]*from the wire list
+FUNC-DOC-004|skills/hw-doc/patterns.md|no list of junctions[^.]*by hand
+FUNC-DOC-004|skills/hw-doc/multiwire.md|`· splice`[^.]*legend
+FUNC-DOC-004|skills/hw-review/checklist.md|more than one wire end[^.]*consistent joint
+CASES
+}
+
 test_printing_rules
 test_printability_check
 test_slicer_projects
@@ -160,5 +174,6 @@ test_review_and_preflight
 test_hw_doc_skill
 test_multiwire_rules
 test_wire_numbers
+test_wire_joints
 echo "Results: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

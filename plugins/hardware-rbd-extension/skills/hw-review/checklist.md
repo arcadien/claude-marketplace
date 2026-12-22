@@ -40,6 +40,9 @@ Each check: what to compare, and where the truth lives.
 - Wire numbers (`${CLAUDE_PLUGIN_ROOT}/skills/hw-doc/patterns.md`, *Wire numbers*): one number per wire, the same in every document, no
   duplicate, no wire without one; a removed wire's number is never reused (compare with the previous version of the
   generator's data: a wire that kept its ends but changed number is a finding).
+- Several wires on one point (`${CLAUDE_PLUGIN_ROOT}/skills/hw-doc/patterns.md`, *Several wires on one point*): list
+  every point with more than one wire end; each gets one consistent joint instruction, of its end point type, in
+  the step text, the table notes and the diagram.
 - Every link and cross-reference resolves (file exists, anchor exists).
 - Safety notes (polarity, cell handling, fuse, mains, hot plug) stand before the step that needs them.
 

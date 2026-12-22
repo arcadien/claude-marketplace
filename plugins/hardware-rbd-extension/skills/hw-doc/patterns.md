@@ -71,6 +71,19 @@ Every wire has its number (above), both ends typed (soldered / Dupont / JST-XH, 
 a cut length (estimate + tolerance). Each build step has its diagram, its wire table and links to its bench test
 (the test itself lives in `tests/bench/`, in the order of `bring-up.md`). Multi-wire diagram: `multiwire.md`.
 
+## Several wires on one point
+
+The joint depends on the type of end point:
+
+| End point | Joint |
+|---|---|
+| module pad (small, can lift off when reheated) | splice the wires into one conductor 1 cm before the pad |
+| hole of a hand-wired board (designed for it) | solder the wires together in the hole |
+| crimp contact | crimp the wires together (more compact than a splice in a crowded tube) |
+
+The generator derives the guide instruction, the table notes and the diagram's splice mark from the wire list:
+every point with more than one wire end gets the joint of its type. Keep no list of junctions by hand.
+
 ## Rules worth adopting
 
 - Power rails sharing the red / black pair carry a coloured heat-shrink band at both ends, on the + wire and its
