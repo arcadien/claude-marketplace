@@ -106,7 +106,7 @@ if __name__ == '__main__':
         try:
             if strip(p, check):
                 bad = 1
-        except (ValueError, struct.error) as e:
+        except (ValueError, IndexError, struct.error) as e:
             print(f'ERROR {p}: {e}, left untouched')
             bad = 1
     sys.exit(bad)
